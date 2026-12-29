@@ -27,12 +27,19 @@ const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_SERVICE_ROLE_KEY =
   process.env.SUPABASE_SERVICE_ROLE_KEY;
 
+const SUPABASE_ANON_KEY =
+  process.env.SUPABASE_ANON_KEY;
+
 const SUPABASE_BUCKET =
   process.env.SUPABASE_BUCKET || "majworld-images";
 
-if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
+if (
+  !SUPABASE_URL ||
+  !SUPABASE_SERVICE_ROLE_KEY ||
+  !SUPABASE_ANON_KEY
+) {
   throw new Error(
-    "SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required."
+    "Supabase URL, Service Role Key and Anon Key are required."
   );
 }
 
@@ -158,6 +165,64 @@ async function getLink(code) {
 }
 
 // ======================================
+// USER AUTHENTICATION MIDDLEWARE
+// ======================================
+
+async function requireUser(req, res, next) {
+  try {
+    const authHeader = req.get("authorization") || "";
+
+    if (!authHeader.startsWith("Bearer ")) {
+      return res.status(401).json({
+        error: "প্রথমে Login করুন।"
+      });
+    }
+
+    const token = authHeader.slice(7).trim();
+
+    if (!token) {
+      return res.status(401).json({
+        error: "Authentication token পাওয়া যায়নি।"
+      });
+    }
+
+    const {
+      data,
+      error
+    } = await supabase.auth.getUser(token);
+
+    if (error || !data || !data.user) {
+      return res.status(401).json({
+        error: "Login session সঠিক নয়। আবার Login করুন।"
+      });
+    }
+
+    const user = data.user;
+
+    // Only verified email accounts can use user APIs.
+    if (!user.email_confirmed_at) {
+      return res.status(403).json({
+        error: "প্রথমে ইমেইল Verify করুন।"
+      });
+    }
+
+    req.user = {
+      id: user.id,
+      email: user.email
+    };
+
+    next();
+
+  } catch (err) {
+    console.error("User authentication error:", err);
+
+    res.status(401).json({
+      error: "User authentication করা যায়নি।"
+    });
+  }
+}
+
+// ======================================
 // IMAGE UPLOAD CONFIGURATION
 // ======================================
 
@@ -178,6 +243,112 @@ const upload = multer({
     ));
   }
 });
+
+// ======================================
+// CREATE IMAGE LINK HELPER
+// ======================================
+
+async function createImageLink(req, ownerId = null) {
+  const {
+    title,
+    description,
+    destination
+  } = req.body;
+
+  if (!req.file) {
+    const error = new Error("একটি ছবি নির্বাচন করুন।");
+    error.status = 400;
+    throw error;
+  }
+
+  let parsed;
+
+  try {
+    parsed = new URL(destination);
+  } catch {
+    const error = new Error("সঠিক Destination URL দিন।");
+    error.status = 400;
+    throw error;
+  }
+
+  if (!["http:", "https:"].includes(parsed.protocol)) {
+    const error = new Error(
+      "শুধু http/https লিংক গ্রহণযোগ্য।"
+    );
+    error.status = 400;
+    throw error;
+  }
+
+  const webpBuffer = await sharp(req.file.buffer)
+    .rotate()
+    .webp({ quality: 88 })
+    .toBuffer();
+
+  let code = slug();
+  let unique = false;
+
+  for (let i = 0; i < 10; i++) {
+    const { data, error } = await supabase
+      .from("links")
+      .select("code")
+      .eq("code", code)
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (!data) {
+      unique = true;
+      break;
+    }
+
+    code = slug();
+  }
+
+  if (!unique) {
+    throw new Error("Unique link code তৈরি করা যায়নি।");
+  }
+
+  const uploadedPath = `${code}.webp`;
+
+  const { error: uploadError } = await supabase.storage
+    .from(SUPABASE_BUCKET)
+    .upload(uploadedPath, webpBuffer, {
+      contentType: "image/webp",
+      upsert: false
+    });
+
+  if (uploadError) throw uploadError;
+
+  try {
+    const itemData = {
+      code,
+      title: (title || "MAJ World Link").slice(0, 120),
+      description: (description || "Open this link").slice(0, 300),
+      destination: parsed.href,
+      image_path: uploadedPath,
+      clicks: 0,
+      created_at: Date.now(),
+      user_id: ownerId
+    };
+
+    const { data, error } = await supabase
+      .from("links")
+      .insert(itemData)
+      .select("*")
+      .single();
+
+    if (error) throw error;
+
+    return formatItem(data);
+
+  } catch (err) {
+    await supabase.storage
+      .from(SUPABASE_BUCKET)
+      .remove([uploadedPath]);
+
+    throw err;
+  }
+}
 
 // ======================================
 // FACEBOOK PREVIEW IMAGE
@@ -212,6 +383,17 @@ async function createPreviewJpeg(item) {
 }
 
 // ======================================
+// PUBLIC AUTH CONFIG
+// ======================================
+
+app.get("/api/config", (_req, res) => {
+  res.json({
+    supabaseUrl: SUPABASE_URL,
+    supabaseAnonKey: SUPABASE_ANON_KEY
+  });
+});
+
+// ======================================
 // HEALTH CHECK
 // ======================================
 
@@ -227,8 +409,9 @@ app.get("/health", async (_req, res) => {
     res.json({
       ok: true,
       app: "MAJ World Image Link Shortener",
-      version: "3.0.0",
-      storage: "Supabase connected"
+      version: "4.0.0",
+      storage: "Supabase connected",
+      authentication: "Supabase Auth enabled"
     });
 
   } catch (err) {
@@ -243,11 +426,23 @@ app.get("/health", async (_req, res) => {
 });
 
 // ======================================
-// HOME PAGE
+// HOME AND USER PAGES
 // ======================================
 
 app.get("/", (_req, res) => {
   res.sendFile(path.join(ROOT, "public", "home.html"));
+});
+
+app.get("/register", (_req, res) => {
+  res.sendFile(path.join(ROOT, "public", "register.html"));
+});
+
+app.get("/login", (_req, res) => {
+  res.sendFile(path.join(ROOT, "public", "user-login.html"));
+});
+
+app.get("/dashboard", (_req, res) => {
+  res.sendFile(path.join(ROOT, "public", "dashboard.html"));
 });
 
 // ======================================
@@ -284,7 +479,7 @@ app.get("/admin", loggedIn, (_req, res) => {
 });
 
 // ======================================
-// GET ALL LINKS
+// ADMIN: GET ALL LINKS
 // ======================================
 
 app.get("/api/admin/links", loggedIn, async (_req, res) => {
@@ -299,7 +494,7 @@ app.get("/api/admin/links", loggedIn, async (_req, res) => {
     res.json((data || []).map(formatItem));
 
   } catch (err) {
-    console.error("Load links error:", err);
+    console.error("Admin load links error:", err);
 
     res.status(500).json({
       error: "লিংক লোড করা যায়নি।"
@@ -308,7 +503,7 @@ app.get("/api/admin/links", loggedIn, async (_req, res) => {
 });
 
 // ======================================
-// CREATE NEW IMAGE LINK
+// ADMIN: CREATE LINK
 // ======================================
 
 app.post(
@@ -316,111 +511,174 @@ app.post(
   loggedIn,
   upload.single("image"),
   async (req, res) => {
-    let uploadedPath = null;
-
     try {
-      const {
-        title,
-        description,
-        destination
-      } = req.body;
-
-      if (!req.file) {
-        return res.status(400).json({
-          error: "একটি ছবি নির্বাচন করুন।"
-        });
-      }
-
-      let parsed;
-
-      try {
-        parsed = new URL(destination);
-      } catch {
-        return res.status(400).json({
-          error: "সঠিক Destination URL দিন।"
-        });
-      }
-
-      if (!["http:", "https:"].includes(parsed.protocol)) {
-        return res.status(400).json({
-          error: "শুধু http/https লিংক গ্রহণযোগ্য।"
-        });
-      }
-
-      // Convert uploaded image to WebP.
-      // GIF uploads are converted to a still WebP image.
-      const webpBuffer = await sharp(req.file.buffer)
-        .rotate()
-        .webp({ quality: 88 })
-        .toBuffer();
-
-      let code = slug();
-
-      // Check for duplicate short code.
-      for (let i = 0; i < 5; i++) {
-        const { data, error } = await supabase
-          .from("links")
-          .select("code")
-          .eq("code", code)
-          .maybeSingle();
-
-        if (error) throw error;
-        if (!data) break;
-
-        code = slug();
-      }
-
-      uploadedPath = `${code}.webp`;
-
-      // Upload image to Supabase Storage.
-      const { error: uploadError } = await supabase.storage
-        .from(SUPABASE_BUCKET)
-        .upload(uploadedPath, webpBuffer, {
-          contentType: "image/webp",
-          upsert: false
-        });
-
-      if (uploadError) throw uploadError;
-
-      const itemData = {
-        code,
-        title: (title || "MAJ World Link").slice(0, 120),
-        description: (description || "Open this link").slice(0, 300),
-        destination: parsed.href,
-        image_path: uploadedPath,
-        clicks: 0,
-        created_at: Date.now()
-      };
-
-      // Save link details in Supabase Database.
-      const { data, error: insertError } = await supabase
-        .from("links")
-        .insert(itemData)
-        .select("*")
-        .single();
-
-      if (insertError) throw insertError;
-
-      const item = formatItem(data);
+      const item = await createImageLink(req, null);
 
       res.json({
         ok: true,
-        link: absoluteUrl(req, `/${code}`),
+        link: absoluteUrl(req, `/${item.code}`),
         item
       });
 
     } catch (err) {
-      console.error("Create link error:", err);
+      console.error("Admin create link error:", err);
 
-      // Remove uploaded image if database save fails.
-      if (uploadedPath) {
-        await supabase.storage
-          .from(SUPABASE_BUCKET)
-          .remove([uploadedPath]);
-      }
+      res.status(err.status || 500).json({
+        error: err.message || "লিংক তৈরি করা যায়নি।"
+      });
+    }
+  }
+);
+
+// ======================================
+// USER: GET OWN LINKS
+// ======================================
+
+app.get(
+  "/api/user/links",
+  requireUser,
+  async (req, res) => {
+    try {
+      const { data, error } = await supabase
+        .from("links")
+        .select("*")
+        .eq("user_id", req.user.id)
+        .order("created_at", { ascending: false });
+
+      if (error) throw error;
+
+      res.json((data || []).map(formatItem));
+
+    } catch (err) {
+      console.error("User load links error:", err);
 
       res.status(500).json({
+        error: "তোমার লিংক লোড করা যায়নি।"
+      });
+    }
+  }
+);
+
+// ======================================
+// USER: CREATE OWN LINK
+// ======================================
+
+app.post(
+  "/api/user/links",
+  requireUser,
+  upload.single("image"),
+  async (req, res) => {
+    try {
+      const item = await createImageLink(req, req.user.id);
+
+      res.json({
+        ok: true,
+        link: absoluteUrl(req, `/${item.code}`),
+        item
+      });
+
+    } catch (err) {
+      console.error("User create link error:", err);
+
+      res.status(err.status || 500).json({
         error: err.message || "লিংক তৈরি করা যায়নি।"
+      });
+    }
+  }
+);
+
+// ======================================
+// USER: DELETE OWN LINK
+// ======================================
+
+app.delete(
+  "/api/user/links/:code",
+  requireUser,
+  async (req, res) => {
+    try {
+      // Ownership is checked in the database query.
+      const { data: item, error: findError } = await supabase
+        .from("links")
+        .select("*")
+        .eq("code", req.params.code)
+        .eq("user_id", req.user.id)
+        .maybeSingle();
+
+      if (findError) throw findError;
+
+      if (!item) {
+        return res.status(404).json({
+          error: "লিংক পাওয়া যায়নি অথবা এটি তোমার লিংক নয়।"
+        });
+      }
+
+      const { error: deleteError } = await supabase
+        .from("links")
+        .delete()
+        .eq("code", req.params.code)
+        .eq("user_id", req.user.id);
+
+      if (deleteError) throw deleteError;
+
+      const { error: storageError } = await supabase.storage
+        .from(SUPABASE_BUCKET)
+        .remove([item.image_path]);
+
+      if (storageError) {
+        console.error("User storage delete error:", storageError);
+      }
+
+      res.json({ ok: true });
+
+    } catch (err) {
+      console.error("User delete link error:", err);
+
+      res.status(500).json({
+        error: "লিংক মুছতে সমস্যা হয়েছে।"
+      });
+    }
+  }
+);
+
+// ======================================
+// ADMIN: DELETE ANY LINK
+// ======================================
+
+app.delete(
+  "/api/admin/links/:code",
+  loggedIn,
+  async (req, res) => {
+    try {
+      const item = await getLink(req.params.code);
+
+      if (!item) {
+        return res.status(404).json({
+          error: "লিংক পাওয়া যায়নি।"
+        });
+      }
+
+      const { error: deleteError } = await supabase
+        .from("links")
+        .delete()
+        .eq("code", req.params.code);
+
+      if (deleteError) throw deleteError;
+
+      const { error: storageError } = await supabase.storage
+        .from(SUPABASE_BUCKET)
+        .remove([item.imagePath]);
+
+      if (storageError) {
+        console.error("Admin storage delete error:", storageError);
+      }
+
+      res.json({ ok: true });
+
+    } catch (err) {
+      console.error("Admin delete link error:", err);
+
+      res.status(500).json({
+        error: "লিংক মুছতে সমস্যা হয়েছে।"
       });
     }
   }
@@ -458,52 +716,6 @@ app.get("/preview/:code.jpg", async (req, res) => {
 });
 
 // ======================================
-// DELETE LINK
-// ======================================
-
-app.delete(
-  "/api/admin/links/:code",
-  loggedIn,
-  async (req, res) => {
-    try {
-      const item = await getLink(req.params.code);
-
-      if (!item) {
-        return res.status(404).json({
-          error: "লিংক পাওয়া যায়নি।"
-        });
-      }
-
-      // Delete database row first.
-      const { error: deleteError } = await supabase
-        .from("links")
-        .delete()
-        .eq("code", req.params.code);
-
-      if (deleteError) throw deleteError;
-
-      // Then delete the associated Storage image.
-      const { error: storageError } = await supabase.storage
-        .from(SUPABASE_BUCKET)
-        .remove([item.imagePath]);
-
-      if (storageError) {
-        console.error("Storage delete error:", storageError);
-      }
-
-      res.json({ ok: true });
-
-    } catch (err) {
-      console.error("Delete link error:", err);
-
-      res.status(500).json({
-        error: "লিংক মুছতে সমস্যা হয়েছে।"
-      });
-    }
-  }
-);
-
-// ======================================
 // SHORT LINK ROUTE
 // ======================================
 
@@ -514,7 +726,10 @@ app.get("/:code", async (req, res, next) => {
     "uploads",
     "preview",
     "health",
-    "favicon.ico"
+    "favicon.ico",
+    "register",
+    "login",
+    "dashboard"
   ].includes(req.params.code)) {
     return next();
   }
@@ -543,7 +758,7 @@ app.get("/:code", async (req, res, next) => {
       `/preview/${item.code}.jpg`
     );
 
-    // Facebook and other crawler preview.
+    // Social crawler preview.
     if (isCrawler) {
       return res.type("html").send(`<!doctype html>
 <html lang="bn">
@@ -570,7 +785,6 @@ app.get("/:code", async (req, res, next) => {
 
 <title>${esc(item.title)}</title>
 </head>
-
 <body>
 <h1>${esc(item.title)}</h1>
 <p>${esc(item.description)}</p>
@@ -579,7 +793,7 @@ app.get("/:code", async (req, res, next) => {
 </html>`);
     }
 
-    // Count clicks using the Supabase RPC function.
+    // Count clicks.
     const { error: clickError } = await supabase.rpc(
       "increment_link_click",
       { p_code: item.code }
@@ -607,7 +821,7 @@ app.get("/:code", async (req, res, next) => {
 app.use((err, _req, res, _next) => {
   console.error(err);
 
-  res.status(400).json({
+  res.status(err.status || 400).json({
     error: err.message || "একটি সমস্যা হয়েছে।"
   });
 });
