@@ -55,10 +55,12 @@ app.use(session({
 }));
 
 app.use("/uploads", express.static(UPLOAD_DIR));
+
 app.use(express.static(path.join(ROOT, "public"), {
   index: false
 }));
 
+// Read links
 function readLinks() {
   try {
     return JSON.parse(fs.readFileSync(DB_FILE, "utf8"));
@@ -67,10 +69,12 @@ function readLinks() {
   }
 }
 
+// Save links
 function writeLinks(items) {
   fs.writeFileSync(DB_FILE, JSON.stringify(items, null, 2));
 }
 
+// HTML escape
 function esc(s = "") {
   return String(s).replace(/[&<>"']/g, c => ({
     "&": "&amp;",
@@ -81,29 +85,36 @@ function esc(s = "") {
   }[c]));
 }
 
+// Generate random short code
 function slug() {
   return crypto.randomBytes(4).toString("hex");
 }
 
+// Absolute URL
 function absoluteUrl(req, p) {
   return PUBLIC_BASE_URL
     ? `${PUBLIC_BASE_URL}${p}`
     : `${req.protocol}://${req.get("host")}${p}`;
 }
 
+// Admin login check
 function loggedIn(req, res, next) {
   if (req.session && req.session.admin) {
     return next();
   }
+
   res.redirect("/admin/login");
 }
 
+// Upload storage
 const storage = multer.diskStorage({
   destination: (_req, _file, cb) => {
     cb(null, UPLOAD_DIR);
   },
+
   filename: (_req, file, cb) => {
     const ext = path.extname(file.originalname).toLowerCase();
+
     cb(
       null,
       `${Date.now()}-${crypto.randomBytes(4).toString("hex")}${ext}`
@@ -111,11 +122,14 @@ const storage = multer.diskStorage({
   }
 });
 
+// Upload configuration
 const upload = multer({
   storage,
+
   limits: {
     fileSize: 5 * 1024 * 1024
   },
+
   fileFilter: (_req, file, cb) => {
     if (/^image\/(jpeg|png|webp|gif)$/.test(file.mimetype)) {
       cb(null, true);
@@ -125,35 +139,12 @@ const upload = multer({
   }
 });
 
-// Text wrap helper
-function wrapText(text, maxChars, maxLines) {
-  const words = String(text || "").trim().split(/\s+/).filter(Boolean);
-  const lines = [];
-  let line = "";
+// ======================================
+// FACEBOOK PREVIEW IMAGE
+// Only original photo will be displayed
+// No title or description panel
+// ======================================
 
-  for (const word of words) {
-    const test = line ? `${line} ${word}` : word;
-
-    if (test.length > maxChars && line) {
-      lines.push(line);
-      line = word;
-    } else {
-      line = test;
-    }
-  }
-
-  if (line) lines.push(line);
-
-  if (lines.length > maxLines) {
-    lines.length = maxLines;
-    lines[maxLines - 1] =
-      lines[maxLines - 1].slice(0, maxChars - 1) + "…";
-  }
-
-  return lines;
-}
-
-// Generate 1200 x 630 Facebook preview image
 async function createPreviewJpeg(item) {
   const filename = path.basename(item.image);
   const imagePath = path.join(UPLOAD_DIR, filename);
@@ -162,68 +153,24 @@ async function createPreviewJpeg(item) {
     throw new Error("মূল ছবিটি পাওয়া যায়নি।");
   }
 
-  const titleLines = wrapText(item.title, 42, 2);
-  const descriptionLines = wrapText(item.description, 88, 2);
-
-  const titleSvg = titleLines.map((line, index) => `
-    <text
-      x="55"
-      y="${72 + index * 42}"
-      font-size="34"
-      font-weight="bold"
-      fill="#172033">${esc(line)}</text>
-  `).join("");
-
-  const descriptionSvg = descriptionLines.map((line, index) => `
-    <text
-      x="55"
-      y="${158 + index * 32}"
-      font-size="23"
-      fill="#526078">${esc(line)}</text>
-  `).join("");
-
-  const panelSvg = `
-    <svg width="1200" height="220"
-         xmlns="http://www.w3.org/2000/svg">
-      <rect width="1200" height="220" fill="#ffffff"/>
-      <rect x="0" y="0" width="12" height="220" fill="#2563eb"/>
-      ${titleSvg}
-      ${descriptionSvg}
-      <text x="1140" y="195"
-        text-anchor="end"
-        font-size="17"
-        font-weight="bold"
-        fill="#2563eb">MAJ WORLD</text>
-    </svg>
-  `;
-
-  const photo = await sharp(imagePath)
+  const preview = await sharp(imagePath)
     .rotate()
-    .resize(1200, 410, {
-      fit: "cover",
-      position: "centre"
+    .resize(1200, 630, {
+      fit: "contain",
+      background: {
+        r: 255,
+        g: 255,
+        b: 255,
+        alpha: 1
+      }
     })
-    .jpeg({ quality: 88 })
-    .toBuffer();
-
-  const panel = Buffer.from(panelSvg);
-
-  return sharp({
-    create: {
-      width: 1200,
-      height: 630,
-      channels: 3,
-      background: "#ffffff"
-    }
-  })
-    .composite([
-      { input: photo, top: 0, left: 0 },
-      { input: panel, top: 410, left: 0 }
-    ])
     .jpeg({ quality: 90 })
     .toBuffer();
+
+  return preview;
 }
 
+// Health check
 app.get("/health", (_req, res) => {
   res.json({
     ok: true,
@@ -232,14 +179,17 @@ app.get("/health", (_req, res) => {
   });
 });
 
+// Home page
 app.get("/", (_req, res) => {
   res.sendFile(path.join(ROOT, "public", "home.html"));
 });
 
+// Admin login page
 app.get("/admin/login", (_req, res) => {
   res.sendFile(path.join(ROOT, "public", "login.html"));
 });
 
+// Admin login
 app.post("/admin/login", (req, res) => {
   if (req.body.password === ADMIN_PASSWORD) {
     req.session.admin = true;
@@ -253,21 +203,26 @@ app.post("/admin/login", (req, res) => {
   `);
 });
 
+// Admin logout
 app.post("/admin/logout", loggedIn, (req, res) => {
   req.session.destroy(() => res.redirect("/"));
 });
 
+// Admin panel
 app.get("/admin", loggedIn, (_req, res) => {
   res.sendFile(path.join(ROOT, "public", "admin.html"));
 });
 
+// Get all links
 app.get("/api/admin/links", loggedIn, (_req, res) => {
   const items = readLinks().sort(
     (a, b) => b.createdAt - a.createdAt
   );
+
   res.json(items);
 });
 
+// Create new image link
 app.post(
   "/api/admin/links",
   loggedIn,
@@ -287,6 +242,7 @@ app.post(
       parsed = new URL(destination);
     } catch {
       fs.unlinkSync(req.file.path);
+
       return res.status(400).json({
         error: "সঠিক Destination URL দিন।"
       });
@@ -294,6 +250,7 @@ app.post(
 
     if (!["http:", "https:"].includes(parsed.protocol)) {
       fs.unlinkSync(req.file.path);
+
       return res.status(400).json({
         error: "শুধু http/https লিংক গ্রহণযোগ্য।"
       });
@@ -327,7 +284,10 @@ app.post(
   }
 );
 
-// Generated preview image endpoint
+// ======================================
+// FACEBOOK PREVIEW IMAGE ENDPOINT
+// ======================================
+
 app.get("/preview/:code.jpg", async (req, res) => {
   try {
     const items = readLinks();
@@ -346,12 +306,15 @@ app.get("/preview/:code.jpg", async (req, res) => {
     });
 
     res.send(jpeg);
+
   } catch (err) {
     console.error("Preview generation error:", err);
+
     res.status(500).send("Preview image could not be generated.");
   }
 });
 
+// Delete link
 app.delete("/api/admin/links/:code", loggedIn, (req, res) => {
   const items = readLinks();
   const item = items.find(x => x.code === req.params.code);
@@ -374,7 +337,10 @@ app.delete("/api/admin/links/:code", loggedIn, (req, res) => {
   res.json({ ok: true });
 });
 
-// Short link route
+// ======================================
+// SHORT LINK ROUTE
+// ======================================
+
 app.get("/:code", (req, res, next) => {
   if ([
     "admin",
@@ -402,11 +368,13 @@ app.get("/:code", (req, res, next) => {
     /facebookexternalhit|Facebot|Twitterbot|WhatsApp|TelegramBot|LinkedInBot|Slackbot|Discordbot|Googlebot/i.test(ua);
 
   const pageUrl = absoluteUrl(req, `/${item.code}`);
+
   const imageUrl = absoluteUrl(
     req,
     `/preview/${item.code}.jpg`
   );
 
+  // Facebook and other crawler preview
   if (isCrawler) {
     return res.type("html").send(`<!doctype html>
 <html lang="bn">
@@ -433,6 +401,7 @@ app.get("/:code", (req, res, next) => {
 
 <title>${esc(item.title)}</title>
 </head>
+
 <body>
 <h1>${esc(item.title)}</h1>
 <p>${esc(item.description)}</p>
@@ -441,19 +410,23 @@ app.get("/:code", (req, res, next) => {
 </html>`);
   }
 
+  // Count clicks and redirect visitors
   item.clicks = (item.clicks || 0) + 1;
   writeLinks(items);
 
   res.redirect(302, item.destination);
 });
 
+// Error handler
 app.use((err, _req, res, _next) => {
   console.error(err);
+
   res.status(400).json({
     error: err.message || "একটি সমস্যা হয়েছে।"
   });
 });
 
+// Start server
 app.listen(PORT, "0.0.0.0", () => {
   console.log(
     `MAJ World Shortener running on port ${PORT}`
