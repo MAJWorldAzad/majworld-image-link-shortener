@@ -1,0 +1,97 @@
+
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>My Dashboard - MAJ World</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<main class="shell">
+
+  <div class="top">
+    <div class="brand">MAJ <span>WORLD</span></div>
+    <button class="ghost" id="logoutButton" type="button">Logout</button>
+  </div>
+
+  <section class="hero">
+    <div class="tag">USER DASHBOARD</div>
+    <h1>আপনার Dashboard</h1>
+    <p>আপনার নিজের Smart Image Link তৈরি ও পরিচালনা করুন।</p>
+    <p id="userEmail"></p>
+  </section>
+
+  <section class="panel">
+    <h2>নতুন Smart Link তৈরি করুন</h2>
+
+    <form id="createForm">
+
+      <label>ছবি নির্বাচন করুন</label>
+      <input
+        type="file"
+        id="image"
+        accept="image/jpeg,image/png,image/webp"
+        required
+      >
+
+      <label>Title</label>
+      <input
+        type="text"
+        id="title"
+        placeholder="ছবির শিরোনাম"
+        maxlength="150"
+        required
+      >
+
+      <label>Description</label>
+      <textarea
+        id="description"
+        placeholder="ছবির বিবরণ লিখুন"
+        maxlength="500"
+      ></textarea>
+
+      <label>Destination Link</label>
+      <input
+        type="url"
+        id="destination"
+        placeholder="https://example.com"
+        required
+      >
+
+      <div id="previewBox" class="preview-box">
+        <img id="previewImage" alt="Image preview">
+      </div>
+
+      <button class="button" type="submit" id="createButton">
+        Create Smart Link
+      </button>
+
+      <div id="createNotice" class="notice" role="status"></div>
+
+    </form>
+  </section>
+
+  <section class="panel">
+    <div class="listhead">
+      <h2>আমার তৈরি লিংক</h2>
+      <button class="ghost" id="refreshButton" type="button">
+        Refresh
+      </button>
+    </div>
+
+    <div id="linksList" class="links">
+      লিংক লোড হচ্ছে...
+    </div>
+  </section>
+
+  <footer>MAJ World · My Dashboard</footer>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/dashboard.js"></script>
+
+</body>
+</html>
