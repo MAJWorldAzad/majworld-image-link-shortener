@@ -1,0 +1,10 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MAJ World Admin</title><link rel="stylesheet" href="/style.css"></head>
+<body><main class="shell"><header class="top"><div class="brand">MAJ <span>WORLD</span></div><form method="post" action="/admin/logout"><button class="ghost">Logout</button></form></header>
+<section class="panel"><div class="tag">CREATE NEW</div><h1>নতুন Image Link তৈরি করো</h1><form id="createForm" enctype="multipart/form-data">
+<label>ছবি নির্বাচন</label><input type="file" name="image" accept="image/jpeg,image/png,image/webp,image/gif" required>
+<label>Title</label><input name="title" maxlength="120" placeholder="যেমন: আজকের নতুন ভিডিও">
+<label>Description</label><textarea name="description" maxlength="300" placeholder="ছবির নিচে দেখানোর সংক্ষিপ্ত লেখা"></textarea>
+<label>Destination URL</label><input name="destination" type="url" placeholder="https://example.com/your-page" required>
+<button class="button" type="submit">Generate Short Link</button><div id="notice" class="notice"></div></form></section>
+<section class="panel"><div class="listhead"><h2>তোমার তৈরি লিংক</h2><button class="ghost" id="refresh">Refresh</button></div><div id="links" class="links">Loading...</div></section>
+</main><script src="/admin.js"></script></body></html>
