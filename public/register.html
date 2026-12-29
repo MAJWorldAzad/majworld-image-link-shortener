@@ -1,0 +1,79 @@
+
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Create Account - MAJ World</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main class="shell narrow">
+
+  <div class="brand">MAJ <span>WORLD</span></div>
+
+  <section class="panel">
+    <div class="tag">CREATE ACCOUNT</div>
+    <h1>নতুন অ্যাকাউন্ট তৈরি করুন</h1>
+    <p>MAJ World ব্যবহার করতে আপনার ইমেইল দিয়ে Registration করুন।</p>
+
+    <form id="registerForm">
+
+      <label>আপনার নাম</label>
+      <input
+        type="text"
+        id="name"
+        placeholder="আপনার নাম"
+        maxlength="80"
+        required
+      >
+
+      <label>Email Address</label>
+      <input
+        type="email"
+        id="email"
+        placeholder="আপনার ইমেইল"
+        autocomplete="email"
+        required
+      >
+
+      <label>Password</label>
+      <input
+        type="password"
+        id="password"
+        placeholder="কমপক্ষে 8 অক্ষর"
+        minlength="8"
+        autocomplete="new-password"
+        required
+      >
+
+      <label>Confirm Password</label>
+      <input
+        type="password"
+        id="confirmPassword"
+        placeholder="আবার Password লিখুন"
+        minlength="8"
+        autocomplete="new-password"
+        required
+      >
+
+      <button class="button" type="submit" id="registerButton">
+        Create Account
+      </button>
+
+      <div id="notice" class="notice" role="status"></div>
+
+    </form>
+
+    <p>আগে অ্যাকাউন্ট আছে?
+      <a href="/login">Login করুন</a>
+    </p>
+
+    <p><a href="/">Home Page</a></p>
+  </section>
+
+</main>
+
+<script src="/register.js"></script>
+</body>
+</html>
