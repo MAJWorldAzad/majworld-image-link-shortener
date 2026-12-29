@@ -1,0 +1,623 @@
+
+const express = require("express");
+const session = require("express-session");
+const SQLiteStore = require("connect-sqlite3")(session);
+const multer = require("multer");
+const helmet = require("helmet");
+const fs = require("fs");
+const path = require("path");
+const crypto = require("crypto");
+const sharp = require("sharp");
+const { createClient } = require("@supabase/supabase-js");
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+const ROOT = __dirname;
+
+const DATA_DIR =
+  process.env.DATA_DIR || path.join(ROOT, "data");
+
+fs.mkdirSync(DATA_DIR, { recursive: true });
+
+// ======================================
+// SUPABASE CONFIGURATION
+// ======================================
+
+const SUPABASE_URL = process.env.SUPABASE_URL;
+const SUPABASE_SERVICE_ROLE_KEY =
+  process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+const SUPABASE_BUCKET =
+  process.env.SUPABASE_BUCKET || "majworld-images";
+
+if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
+  throw new Error(
+    "SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required."
+  );
+}
+
+const supabase = createClient(
+  SUPABASE_URL,
+  SUPABASE_SERVICE_ROLE_KEY,
+  {
+    auth: {
+      autoRefreshToken: false,
+      persistSession: false
+    }
+  }
+);
+
+// ======================================
+// APP CONFIGURATION
+// ======================================
+
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
+const SESSION_SECRET = process.env.SESSION_SECRET;
+
+if (!ADMIN_PASSWORD || !SESSION_SECRET) {
+  throw new Error(
+    "ADMIN_PASSWORD and SESSION_SECRET must be configured."
+  );
+}
+
+const PUBLIC_BASE_URL =
+  (process.env.PUBLIC_BASE_URL || "").replace(/\/$/, "");
+
+app.set("trust proxy", 1);
+
+app.use(helmet({
+  contentSecurityPolicy: false
+}));
+
+app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: "1mb" }));
+
+app.use(session({
+  store: new SQLiteStore({
+    db: "sessions.sqlite",
+    dir: DATA_DIR
+  }),
+  secret: SESSION_SECRET,
+  resave: false,
+  saveUninitialized: false,
+  cookie: {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    maxAge: 8 * 60 * 60 * 1000
+  }
+}));
+
+app.use(express.static(path.join(ROOT, "public"), {
+  index: false
+}));
+
+// ======================================
+// HELPER FUNCTIONS
+// ======================================
+
+function esc(s = "") {
+  return String(s).replace(/[&<>"']/g, c => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[c]));
+}
+
+function slug() {
+  return crypto.randomBytes(4).toString("hex");
+}
+
+function absoluteUrl(req, p) {
+  return PUBLIC_BASE_URL
+    ? `${PUBLIC_BASE_URL}${p}`
+    : `${req.protocol}://${req.get("host")}${p}`;
+}
+
+function loggedIn(req, res, next) {
+  if (req.session && req.session.admin) {
+    return next();
+  }
+
+  res.redirect("/admin/login");
+}
+
+function publicImageUrl(imagePath) {
+  const { data } = supabase.storage
+    .from(SUPABASE_BUCKET)
+    .getPublicUrl(imagePath);
+
+  return data.publicUrl;
+}
+
+function formatItem(row) {
+  return {
+    code: row.code,
+    title: row.title,
+    description: row.description || "",
+    destination: row.destination,
+    image: publicImageUrl(row.image_path),
+    imagePath: row.image_path,
+    clicks: Number(row.clicks || 0),
+    createdAt: Number(row.created_at || 0)
+  };
+}
+
+async function getLink(code) {
+  const { data, error } = await supabase
+    .from("links")
+    .select("*")
+    .eq("code", code)
+    .maybeSingle();
+
+  if (error) throw error;
+
+  return data ? formatItem(data) : null;
+}
+
+// ======================================
+// IMAGE UPLOAD CONFIGURATION
+// ======================================
+
+const upload = multer({
+  storage: multer.memoryStorage(),
+
+  limits: {
+    fileSize: 5 * 1024 * 1024
+  },
+
+  fileFilter: (_req, file, cb) => {
+    if (/^image\/(jpeg|png|webp|gif)$/.test(file.mimetype)) {
+      return cb(null, true);
+    }
+
+    cb(new Error(
+      "শুধু JPG, PNG, WEBP বা GIF ছবি আপলোড করা যাবে।"
+    ));
+  }
+});
+
+// ======================================
+// FACEBOOK PREVIEW IMAGE
+// ======================================
+
+async function createPreviewJpeg(item) {
+  const { data, error } = await supabase.storage
+    .from(SUPABASE_BUCKET)
+    .download(item.imagePath);
+
+  if (error || !data) {
+    throw new Error("Supabase থেকে ছবিটি পাওয়া যায়নি।");
+  }
+
+  const imageBuffer = Buffer.from(
+    await data.arrayBuffer()
+  );
+
+  return sharp(imageBuffer)
+    .rotate()
+    .resize(1200, 630, {
+      fit: "contain",
+      background: {
+        r: 255,
+        g: 255,
+        b: 255,
+        alpha: 1
+      }
+    })
+    .jpeg({ quality: 90 })
+    .toBuffer();
+}
+
+// ======================================
+// HEALTH CHECK
+// ======================================
+
+app.get("/health", async (_req, res) => {
+  try {
+    const { error } = await supabase
+      .from("links")
+      .select("code")
+      .limit(1);
+
+    if (error) throw error;
+
+    res.json({
+      ok: true,
+      app: "MAJ World Image Link Shortener",
+      version: "3.0.0",
+      storage: "Supabase connected"
+    });
+
+  } catch (err) {
+    console.error("Health check error:", err);
+
+    res.status(503).json({
+      ok: false,
+      app: "MAJ World Image Link Shortener",
+      storage: "Supabase connection failed"
+    });
+  }
+});
+
+// ======================================
+// HOME PAGE
+// ======================================
+
+app.get("/", (_req, res) => {
+  res.sendFile(path.join(ROOT, "public", "home.html"));
+});
+
+// ======================================
+// ADMIN LOGIN
+// ======================================
+
+app.get("/admin/login", (_req, res) => {
+  res.sendFile(path.join(ROOT, "public", "login.html"));
+});
+
+app.post("/admin/login", (req, res) => {
+  if (req.body.password === ADMIN_PASSWORD) {
+    req.session.admin = true;
+    return res.redirect("/admin");
+  }
+
+  res.status(401).send(`
+    <meta charset="utf-8">
+    <p>পাসওয়ার্ড সঠিক নয়।
+    <a href="/admin/login">আবার চেষ্টা করুন</a></p>
+  `);
+});
+
+app.post("/admin/logout", loggedIn, (req, res) => {
+  req.session.destroy(() => res.redirect("/"));
+});
+
+// ======================================
+// ADMIN PANEL
+// ======================================
+
+app.get("/admin", loggedIn, (_req, res) => {
+  res.sendFile(path.join(ROOT, "public", "admin.html"));
+});
+
+// ======================================
+// GET ALL LINKS
+// ======================================
+
+app.get("/api/admin/links", loggedIn, async (_req, res) => {
+  try {
+    const { data, error } = await supabase
+      .from("links")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    res.json((data || []).map(formatItem));
+
+  } catch (err) {
+    console.error("Load links error:", err);
+
+    res.status(500).json({
+      error: "লিংক লোড করা যায়নি।"
+    });
+  }
+});
+
+// ======================================
+// CREATE NEW IMAGE LINK
+// ======================================
+
+app.post(
+  "/api/admin/links",
+  loggedIn,
+  upload.single("image"),
+  async (req, res) => {
+    let uploadedPath = null;
+
+    try {
+      const {
+        title,
+        description,
+        destination
+      } = req.body;
+
+      if (!req.file) {
+        return res.status(400).json({
+          error: "একটি ছবি নির্বাচন করুন।"
+        });
+      }
+
+      let parsed;
+
+      try {
+        parsed = new URL(destination);
+      } catch {
+        return res.status(400).json({
+          error: "সঠিক Destination URL দিন।"
+        });
+      }
+
+      if (!["http:", "https:"].includes(parsed.protocol)) {
+        return res.status(400).json({
+          error: "শুধু http/https লিংক গ্রহণযোগ্য।"
+        });
+      }
+
+      // Convert uploaded image to WebP.
+      // GIF uploads are converted to a still WebP image.
+      const webpBuffer = await sharp(req.file.buffer)
+        .rotate()
+        .webp({ quality: 88 })
+        .toBuffer();
+
+      let code = slug();
+
+      // Check for duplicate short code.
+      for (let i = 0; i < 5; i++) {
+        const { data, error } = await supabase
+          .from("links")
+          .select("code")
+          .eq("code", code)
+          .maybeSingle();
+
+        if (error) throw error;
+        if (!data) break;
+
+        code = slug();
+      }
+
+      uploadedPath = `${code}.webp`;
+
+      // Upload image to Supabase Storage.
+      const { error: uploadError } = await supabase.storage
+        .from(SUPABASE_BUCKET)
+        .upload(uploadedPath, webpBuffer, {
+          contentType: "image/webp",
+          upsert: false
+        });
+
+      if (uploadError) throw uploadError;
+
+      const itemData = {
+        code,
+        title: (title || "MAJ World Link").slice(0, 120),
+        description: (description || "Open this link").slice(0, 300),
+        destination: parsed.href,
+        image_path: uploadedPath,
+        clicks: 0,
+        created_at: Date.now()
+      };
+
+      // Save link details in Supabase Database.
+      const { data, error: insertError } = await supabase
+        .from("links")
+        .insert(itemData)
+        .select("*")
+        .single();
+
+      if (insertError) throw insertError;
+
+      const item = formatItem(data);
+
+      res.json({
+        ok: true,
+        link: absoluteUrl(req, `/${code}`),
+        item
+      });
+
+    } catch (err) {
+      console.error("Create link error:", err);
+
+      // Remove uploaded image if database save fails.
+      if (uploadedPath) {
+        await supabase.storage
+          .from(SUPABASE_BUCKET)
+          .remove([uploadedPath]);
+      }
+
+      res.status(500).json({
+        error: err.message || "লিংক তৈরি করা যায়নি।"
+      });
+    }
+  }
+);
+
+// ======================================
+// FACEBOOK PREVIEW IMAGE ENDPOINT
+// ======================================
+
+app.get("/preview/:code.jpg", async (req, res) => {
+  try {
+    const item = await getLink(req.params.code);
+
+    if (!item) {
+      return res.status(404).send("Preview not found");
+    }
+
+    const jpeg = await createPreviewJpeg(item);
+
+    res.set({
+      "Content-Type": "image/jpeg",
+      "Cache-Control": "public, max-age=3600",
+      "Content-Length": jpeg.length
+    });
+
+    res.send(jpeg);
+
+  } catch (err) {
+    console.error("Preview generation error:", err);
+
+    res.status(500).send(
+      "Preview image could not be generated."
+    );
+  }
+});
+
+// ======================================
+// DELETE LINK
+// ======================================
+
+app.delete(
+  "/api/admin/links/:code",
+  loggedIn,
+  async (req, res) => {
+    try {
+      const item = await getLink(req.params.code);
+
+      if (!item) {
+        return res.status(404).json({
+          error: "লিংক পাওয়া যায়নি।"
+        });
+      }
+
+      // Delete database row first.
+      const { error: deleteError } = await supabase
+        .from("links")
+        .delete()
+        .eq("code", req.params.code);
+
+      if (deleteError) throw deleteError;
+
+      // Then delete the associated Storage image.
+      const { error: storageError } = await supabase.storage
+        .from(SUPABASE_BUCKET)
+        .remove([item.imagePath]);
+
+      if (storageError) {
+        console.error("Storage delete error:", storageError);
+      }
+
+      res.json({ ok: true });
+
+    } catch (err) {
+      console.error("Delete link error:", err);
+
+      res.status(500).json({
+        error: "লিংক মুছতে সমস্যা হয়েছে।"
+      });
+    }
+  }
+);
+
+// ======================================
+// SHORT LINK ROUTE
+// ======================================
+
+app.get("/:code", async (req, res, next) => {
+  if ([
+    "admin",
+    "api",
+    "uploads",
+    "preview",
+    "health",
+    "favicon.ico"
+  ].includes(req.params.code)) {
+    return next();
+  }
+
+  try {
+    const item = await getLink(req.params.code);
+
+    if (!item) {
+      return res.status(404).sendFile(
+        path.join(ROOT, "public", "404.html")
+      );
+    }
+
+    const ua = req.get("user-agent") || "";
+
+    const isCrawler =
+      /facebookexternalhit|Facebot|Twitterbot|WhatsApp|TelegramBot|LinkedInBot|Slackbot|Discordbot|Googlebot/i.test(ua);
+
+    const pageUrl = absoluteUrl(
+      req,
+      `/${item.code}`
+    );
+
+    const imageUrl = absoluteUrl(
+      req,
+      `/preview/${item.code}.jpg`
+    );
+
+    // Facebook and other crawler preview.
+    if (isCrawler) {
+      return res.type("html").send(`<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="${esc(item.title)}">
+<meta property="og:description" content="${esc(item.description)}">
+<meta property="og:image" content="${esc(imageUrl)}">
+<meta property="og:image:secure_url" content="${esc(imageUrl)}">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${esc(item.title)}">
+<meta property="og:url" content="${esc(pageUrl)}">
+<meta property="og:site_name" content="MAJ World">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(item.title)}">
+<meta name="twitter:description" content="${esc(item.description)}">
+<meta name="twitter:image" content="${esc(imageUrl)}">
+
+<title>${esc(item.title)}</title>
+</head>
+
+<body>
+<h1>${esc(item.title)}</h1>
+<p>${esc(item.description)}</p>
+<img src="${esc(imageUrl)}" alt="${esc(item.title)}">
+</body>
+</html>`);
+    }
+
+    // Count clicks using the Supabase RPC function.
+    const { error: clickError } = await supabase.rpc(
+      "increment_link_click",
+      { p_code: item.code }
+    );
+
+    if (clickError) {
+      console.error("Click count error:", clickError);
+    }
+
+    res.redirect(302, item.destination);
+
+  } catch (err) {
+    console.error("Short link error:", err);
+
+    res.status(500).send(
+      "লিংক খুলতে সমস্যা হয়েছে। পরে আবার চেষ্টা করুন।"
+    );
+  }
+});
+
+// ======================================
+// ERROR HANDLER
+// ======================================
+
+app.use((err, _req, res, _next) => {
+  console.error(err);
+
+  res.status(400).json({
+    error: err.message || "একটি সমস্যা হয়েছে।"
+  });
+});
+
+// ======================================
+// START SERVER
+// ======================================
+
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(
+    `MAJ World Shortener running on port ${PORT}`
+  );
+});
