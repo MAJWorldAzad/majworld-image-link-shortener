@@ -392,8 +392,7 @@ app.get("/:code", (req, res, next) => {
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="${esc(item.title)}">
 <meta property="og:url" content="${esc(pageUrl)}">
-<meta property="og:site_name" content="MAJ World">
-
+<meta property="og:site_name" content="majworld.onrender.com">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(item.title)}">
 <meta name="twitter:description" content="${esc(item.description)}">
