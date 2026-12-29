@@ -1,0 +1,60 @@
+
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Login - MAJ World</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main class="shell narrow">
+
+  <div class="brand">MAJ <span>WORLD</span></div>
+
+  <section class="panel">
+    <div class="tag">USER LOGIN</div>
+    <h1>আপনার অ্যাকাউন্টে Login করুন</h1>
+    <p>আপনার Email ও Password দিয়ে প্রবেশ করুন।</p>
+
+    <form id="loginForm">
+
+      <label>Email Address</label>
+      <input
+        type="email"
+        id="email"
+        placeholder="আপনার ইমেইল"
+        autocomplete="email"
+        required
+      >
+
+      <label>Password</label>
+      <input
+        type="password"
+        id="password"
+        placeholder="আপনার Password"
+        autocomplete="current-password"
+        required
+      >
+
+      <button class="button" type="submit" id="loginButton">
+        Login
+      </button>
+
+      <div id="notice" class="notice" role="status"></div>
+
+    </form>
+
+    <p>অ্যাকাউন্ট নেই?
+      <a href="/register">নতুন Registration করুন</a>
+    </p>
+
+    <p><a href="/">Home Page</a></p>
+  </section>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/user-login.js"></script>
+</body>
+</html>
