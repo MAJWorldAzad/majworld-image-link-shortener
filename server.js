@@ -482,6 +482,74 @@ app.get("/admin", loggedIn, (_req, res) => {
 // ADMIN: GET ALL LINKS
 // ======================================
 
+// ======================================
+// PUBLIC: HOMEPAGE STATISTICS
+// ======================================
+
+app.get("/api/public/stats", async (_req, res) => {
+  try {
+    // Count all registered users
+    let totalUsers = 0;
+    let page = 1;
+
+    while (true) {
+      const { data, error } = await supabase.auth.admin.listUsers({
+        page,
+        perPage: 1000
+      });
+
+      if (error) throw error;
+
+      const batch = data.users || [];
+      totalUsers += batch.length;
+
+      if (batch.length < 1000) break;
+      page++;
+    }
+
+    // Count all links and calculate total clicks
+    let totalLinks = 0;
+    let totalClicks = 0;
+    let offset = 0;
+    const batchSize = 1000;
+
+    while (true) {
+      const { data, error } = await supabase
+        .from("links")
+        .select("clicks")
+        .range(offset, offset + batchSize - 1);
+
+      if (error) throw error;
+
+      const rows = data || [];
+
+      totalLinks += rows.length;
+
+      for (const row of rows) {
+        totalClicks += Number(row.clicks || 0);
+      }
+
+      if (rows.length < batchSize) break;
+      offset += batchSize;
+    }
+
+    res.set("Cache-Control", "public, max-age=60");
+
+    res.json({
+      users: totalUsers,
+      links: totalLinks,
+      clicks: totalClicks
+    });
+
+  } catch (error) {
+    console.error("Public statistics error:", error);
+
+    res.status(500).json({
+      error: "Statistics load failed"
+    });
+  }
+});
+
 app.get("/api/admin/links", loggedIn, async (_req, res) => {
   try {
     const { data, error } = await supabase
