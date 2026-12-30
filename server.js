@@ -1004,13 +1004,15 @@ app.delete(
 
       if (deleteError) throw deleteError;
 
-      const { error: storageError } = await supabase.storage
-        .from(SUPABASE_BUCKET)
-        .remove([item.image_path]);
+      if (item.image_path) {
+  const { error: storageError } = await supabase.storage
+    .from(SUPABASE_BUCKET)
+    .remove([item.image_path]);
 
-      if (storageError) {
-        console.error("User storage delete error:", storageError);
-      }
+  if (storageError) {
+    console.error("User storage delete error:", storageError);
+  }
+}
 
       res.json({ ok: true });
 
