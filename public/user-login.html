@@ -6,52 +6,91 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Login - MAJ World</title>
   <link rel="stylesheet" href="/style.css">
+  <style>
+    .language-bar {
+      display:flex;
+      justify-content:flex-end;
+      gap:8px;
+      margin-bottom:15px;
+    }
+    .language-bar button {
+      padding:7px 13px;
+      border:1px solid #ddd;
+      border-radius:8px;
+      background:#fff;
+      cursor:pointer;
+    }
+    .field-wrap { position:relative; }
+    .field-wrap input { width:100%; box-sizing:border-box; }
+    .eye-button {
+      position:absolute;
+      right:10px;
+      top:50%;
+      transform:translateY(-50%);
+      border:0;
+      background:transparent;
+      cursor:pointer;
+      font-size:13px;
+    }
+    .forgot {
+      display:block;
+      text-align:right;
+      margin:10px 0 16px;
+      cursor:pointer;
+      color:#2563eb;
+      font-size:14px;
+    }
+    .notice { margin-top:12px; }
+  </style>
 </head>
 <body>
 <main class="shell narrow">
-
   <div class="brand">MAJ <span>WORLD</span></div>
 
   <section class="panel">
+    <div class="language-bar">
+      <button type="button" onclick="setLanguage('bn')">বাংলা</button>
+      <button type="button" onclick="setLanguage('en')">English</button>
+    </div>
+
     <div class="tag">USER LOGIN</div>
-    <h1>আপনার অ্যাকাউন্টে Login করুন</h1>
-    <p>আপনার Email ও Password দিয়ে প্রবেশ করুন।</p>
+    <h1 id="heading">আপনার অ্যাকাউন্টে Login করুন</h1>
+    <p id="subtitle">Username অথবা Email ও Password দিয়ে প্রবেশ করুন।</p>
 
     <form id="loginForm">
-
-      <label>Email Address</label>
+      <label id="identifierLabel" for="identifier">Username অথবা Email</label>
       <input
-        type="email"
-        id="email"
-        placeholder="আপনার ইমেইল"
-        autocomplete="email"
+        type="text"
+        id="identifier"
+        placeholder="Username অথবা Gmail লিখুন"
+        autocomplete="username"
         required
       >
 
-      <label>Password</label>
-      <input
-        type="password"
-        id="password"
-        placeholder="আপনার Password"
-        autocomplete="current-password"
-        required
-      >
+      <label id="passwordLabel" for="password">Password</label>
+      <div class="field-wrap">
+        <input
+          type="password"
+          id="password"
+          placeholder="আপনার Password"
+          autocomplete="current-password"
+          required
+        >
+        <button class="eye-button" type="button" id="togglePassword">Show</button>
+      </div>
 
-      <button class="button" type="submit" id="loginButton">
-        Login
-      </button>
+      <span class="forgot" id="forgotPassword">Forgot Password?</span>
 
+      <button class="button" type="submit" id="loginButton">Login</button>
       <div id="notice" class="notice" role="status"></div>
-
     </form>
 
-    <p>অ্যাকাউন্ট নেই?
-      <a href="/register">নতুন Registration করুন</a>
+    <p>
+      <span id="noAccount">অ্যাকাউন্ট নেই?</span>
+      <a href="/register" id="registerLink">নতুন Registration করুন</a>
     </p>
-
-    <p><a href="/">Home Page</a></p>
+    <p><a href="/" id="homeLink">Home Page</a></p>
   </section>
-
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
