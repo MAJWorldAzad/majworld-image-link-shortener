@@ -1,47 +1,856 @@
 
-<!doctype html>
+<!DOCTYPE html>
 <html lang="bn">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>MAJ World Image Link Shortener</title>
-  <link rel="stylesheet" href="/style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>MAJ World | Smart Image Link Shortener</title>
+
+<meta name="description" content="MAJ World দিয়ে সহজেই ছবি আপলোড করে তৈরি করুন Smart Image Link। Facebook Friendly Image Preview এবং Link Management।">
+
+<meta name="theme-color" content="#080d1b">
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+:root{
+  --bg:#080d1b;
+  --card:#101a30;
+  --blue:#3978ff;
+  --cyan:#35d5ff;
+  --white:#ffffff;
+  --muted:#a3aec5;
+  --border:rgba(255,255,255,.09);
+}
+
+html{
+  scroll-behavior:smooth;
+}
+
+body{
+  font-family:Arial,"Noto Sans Bengali",sans-serif;
+  background:var(--bg);
+  color:var(--white);
+  line-height:1.7;
+  overflow-x:hidden;
+}
+
+a{
+  text-decoration:none;
+  color:inherit;
+}
+
+.container{
+  width:min(1150px,92%);
+  margin:auto;
+}
+
+/* HEADER */
+
+header{
+  position:sticky;
+  top:0;
+  z-index:100;
+  background:rgba(8,13,27,.88);
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+}
+
+.navbar{
+  min-height:75px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:20px;
+}
+
+.logo{
+  font-size:25px;
+  font-weight:900;
+  letter-spacing:1px;
+}
+
+.logo span{
+  color:var(--cyan);
+}
+
+.nav-links{
+  display:flex;
+  align-items:center;
+  gap:28px;
+  color:var(--muted);
+  font-size:14px;
+}
+
+.nav-links a:hover{
+  color:var(--cyan);
+}
+
+.nav-actions{
+  display:flex;
+  gap:10px;
+  align-items:center;
+}
+
+.btn{
+  display:inline-flex;
+  justify-content:center;
+  align-items:center;
+  padding:11px 20px;
+  border-radius:9px;
+  font-weight:700;
+  font-size:14px;
+  transition:.25s;
+  cursor:pointer;
+  border:1px solid transparent;
+}
+
+.btn-primary{
+  color:white;
+  background:linear-gradient(110deg,#2866ff,#00b9f1);
+  box-shadow:0 8px 25px rgba(38,111,255,.25);
+}
+
+.btn-primary:hover{
+  transform:translateY(-3px);
+  box-shadow:0 12px 30px rgba(38,111,255,.4);
+}
+
+.btn-outline{
+  border-color:rgba(255,255,255,.2);
+  color:white;
+}
+
+.btn-outline:hover{
+  border-color:var(--cyan);
+  color:var(--cyan);
+}
+
+/* HERO */
+
+.hero{
+  position:relative;
+  padding:105px 0 90px;
+  overflow:hidden;
+}
+
+.hero:before{
+  content:"";
+  position:absolute;
+  width:600px;
+  height:600px;
+  top:-230px;
+  left:-150px;
+  background:radial-gradient(circle,rgba(35,103,255,.20),transparent 70%);
+  pointer-events:none;
+}
+
+.hero:after{
+  content:"";
+  position:absolute;
+  width:500px;
+  height:500px;
+  bottom:-250px;
+  right:-100px;
+  background:radial-gradient(circle,rgba(0,190,255,.13),transparent 70%);
+  pointer-events:none;
+}
+
+.hero-grid{
+  position:relative;
+  z-index:1;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:55px;
+  align-items:center;
+}
+
+.eyebrow{
+  display:inline-block;
+  padding:7px 13px;
+  border:1px solid rgba(53,213,255,.25);
+  border-radius:30px;
+  color:var(--cyan);
+  background:rgba(53,213,255,.07);
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:1px;
+  margin-bottom:22px;
+}
+
+.hero h1{
+  font-size:clamp(35px,5vw,58px);
+  line-height:1.3;
+  font-weight:900;
+  margin-bottom:22px;
+}
+
+.gradient-text{
+  background:linear-gradient(100deg,#4386ff,#35d5ff);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+
+.hero p{
+  color:var(--muted);
+  font-size:16px;
+  max-width:500px;
+  margin-bottom:30px;
+}
+
+.hero-buttons{
+  display:flex;
+  flex-wrap:wrap;
+  gap:13px;
+}
+
+.hero-note{
+  margin-top:22px;
+  color:#8492ad;
+  font-size:12px;
+}
+
+/* DEMO CARD */
+
+.demo-area{
+  position:relative;
+}
+
+.demo-card{
+  background:linear-gradient(145deg,#172440,#0d172b);
+  border:1px solid rgba(95,150,255,.23);
+  border-radius:19px;
+  padding:22px;
+  box-shadow:0 25px 70px rgba(0,0,0,.4);
+  transform:rotate(1deg);
+}
+
+.demo-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:17px;
+  font-size:13px;
+}
+
+.demo-status{
+  color:#55e6a3;
+  font-size:11px;
+  background:rgba(85,230,163,.1);
+  padding:5px 10px;
+  border-radius:20px;
+}
+
+.demo-image{
+  height:210px;
+  border-radius:12px;
+  overflow:hidden;
+  background:linear-gradient(135deg,#193b73,#126e99);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+}
+
+.demo-image img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
+.demo-image-placeholder{
+  text-align:center;
+  color:white;
+  font-size:48px;
+}
+
+.demo-info{
+  padding:17px 2px 5px;
+}
+
+.demo-info h3{
+  font-size:18px;
+  margin-bottom:5px;
+}
+
+.demo-info p{
+  font-size:12px;
+  margin:0;
+  color:var(--muted);
+}
+
+.demo-link{
+  margin-top:17px;
+  padding:12px;
+  border:1px solid var(--border);
+  border-radius:9px;
+  color:var(--cyan);
+  font-size:12px;
+  overflow-wrap:anywhere;
+}
+
+/* SECTION */
+
+section{
+  scroll-margin-top:90px;
+}
+
+.section{
+  padding:85px 0;
+}
+
+.section-heading{
+  text-align:center;
+  max-width:650px;
+  margin:0 auto 45px;
+}
+
+.section-heading .eyebrow{
+  margin-bottom:13px;
+}
+
+.section-heading h2{
+  font-size:clamp(27px,4vw,38px);
+  margin-bottom:12px;
+}
+
+.section-heading p{
+  color:var(--muted);
+  font-size:14px;
+}
+
+/* FEATURES */
+
+.features{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:20px;
+}
+
+.feature-card{
+  padding:27px;
+  background:linear-gradient(145deg,#121e35,#0d1729);
+  border:1px solid var(--border);
+  border-radius:15px;
+  transition:.3s;
+}
+
+.feature-card:hover{
+  transform:translateY(-6px);
+  border-color:rgba(53,213,255,.4);
+}
+
+.feature-icon{
+  width:48px;
+  height:48px;
+  border-radius:12px;
+  background:rgba(53,120,255,.13);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:24px;
+  margin-bottom:19px;
+}
+
+.feature-card h3{
+  font-size:18px;
+  margin-bottom:9px;
+}
+
+.feature-card p{
+  color:var(--muted);
+  font-size:13px;
+}
+
+/* HOW IT WORKS */
+
+.steps{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:22px;
+}
+
+.step{
+  text-align:center;
+  padding:25px;
+  border:1px solid var(--border);
+  border-radius:14px;
+  background:#0e1729;
+}
+
+.step-number{
+  width:43px;
+  height:43px;
+  margin:0 auto 17px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:linear-gradient(120deg,#2866ff,#00b9f1);
+  font-weight:900;
+}
+
+.step h3{
+  font-size:17px;
+  margin-bottom:9px;
+}
+
+.step p{
+  color:var(--muted);
+  font-size:13px;
+}
+
+/* CTA */
+
+.cta{
+  padding:65px 25px;
+  text-align:center;
+  border-radius:20px;
+  background:
+    radial-gradient(circle at 20% 0%,rgba(0,190,255,.16),transparent 40%),
+    linear-gradient(120deg,#122447,#102b51);
+  border:1px solid rgba(80,150,255,.2);
+}
+
+.cta h2{
+  font-size:clamp(26px,4vw,38px);
+  margin-bottom:12px;
+}
+
+.cta p{
+  color:var(--muted);
+  margin-bottom:25px;
+  font-size:14px;
+}
+
+/* FOOTER */
+
+footer{
+  margin-top:80px;
+  border-top:1px solid var(--border);
+  padding:35px 0;
+}
+
+.footer-content{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:20px;
+  flex-wrap:wrap;
+}
+
+.footer-content p{
+  color:var(--muted);
+  font-size:12px;
+}
+
+.footer-links{
+  display:flex;
+  gap:20px;
+  color:var(--muted);
+  font-size:12px;
+}
+
+.footer-links a:hover{
+  color:var(--cyan);
+}
+
+/* MOBILE */
+
+@media(max-width:850px){
+
+  .nav-links{
+    display:none;
+  }
+
+  .hero{
+    padding:75px 0 60px;
+  }
+
+  .hero-grid{
+    grid-template-columns:1fr;
+    gap:40px;
+  }
+
+  .hero h1{
+    font-size:39px;
+  }
+
+  .demo-card{
+    transform:none;
+  }
+
+  .features{
+    grid-template-columns:repeat(2,1fr);
+  }
+
+  .steps{
+    grid-template-columns:1fr;
+  }
+}
+
+@media(max-width:550px){
+
+  .navbar{
+    min-height:65px;
+  }
+
+  .logo{
+    font-size:20px;
+  }
+
+  .nav-actions{
+    gap:6px;
+  }
+
+  .nav-actions .btn{
+    padding:9px 11px;
+    font-size:11px;
+  }
+
+  .hero{
+    padding:60px 0 45px;
+  }
+
+  .hero h1{
+    font-size:34px;
+  }
+
+  .hero p{
+    font-size:14px;
+  }
+
+  .hero-buttons .btn{
+    width:100%;
+  }
+
+  .demo-image{
+    height:170px;
+  }
+
+  .section{
+    padding:60px 0;
+  }
+
+  .features{
+    grid-template-columns:1fr;
+  }
+
+  .feature-card{
+    padding:23px;
+  }
+
+  .footer-content{
+    justify-content:center;
+    text-align:center;
+  }
+
+  .footer-links{
+    justify-content:center;
+    flex-wrap:wrap;
+  }
+}
+
+</style>
 </head>
 
 <body>
-<main class="shell">
 
-  <div class="brand">MAJ <span>WORLD</span></div>
+<!-- HEADER -->
 
-  <section class="hero">
-    <div class="tag">IMAGE LINK SHORTENER</div>
+<header>
+  <div class="container navbar">
 
-    <h1>ছবি দিয়ে Smart Link তৈরি করুন</h1>
+    <a href="/" class="logo">
+      MAJ <span>WORLD</span>
+    </a>
 
-    <p>
-      নিজের ছবি, শিরোনাম ও গন্তব্য লিংক যোগ করে
-      Facebook-friendly preview তৈরি করুন।
-    </p>
+    <nav class="nav-links">
+      <a href="#home">হোম</a>
+      <a href="#features">ফিচার</a>
+      <a href="#how">কীভাবে কাজ করে</a>
+    </nav>
 
-    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:25px;">
+    <div class="nav-actions">
+      <a href="/login" class="btn btn-outline">Login</a>
+      <a href="/register" class="btn btn-primary">শুরু করুন</a>
+    </div>
 
-      <a class="button" href="/register">
-        Create Account
-      </a>
+  </div>
+</header>
 
-      <a class="button" href="/login">
-        User Login
-      </a>
+<!-- HERO -->
 
-      <a class="button" href="/admin/login">
-        Admin Panel
+<main>
+
+<section class="hero" id="home">
+  <div class="container hero-grid">
+
+    <div>
+
+      <div class="eyebrow">
+        ✦ SMART IMAGE LINK PLATFORM
+      </div>
+
+      <h1>
+        আপনার ছবিকে দিন
+        <span class="gradient-text">স্মার্ট লিংকের</span>
+        নতুন পরিচয়
+      </h1>
+
+      <p>
+        ছবি আপলোড করুন, নিজের পছন্দের Title ও Description যোগ করুন,
+        তৈরি করুন সুন্দর Smart Link। Facebook-এ শেয়ার করুন
+        আকর্ষণীয় Image Preview।
+      </p>
+
+      <div class="hero-buttons">
+        <a href="/register" class="btn btn-primary">
+          ✦ বিনামূল্যে শুরু করুন
+        </a>
+
+        <a href="#features" class="btn btn-outline">
+          আরও জানুন →
+        </a>
+      </div>
+
+      <div class="hero-note">
+        ✓ সহজ ব্যবহার &nbsp; ✓ নিজের লিংক পরিচালনা &nbsp; ✓ User Dashboard
+      </div>
+
+    </div>
+
+    <div class="demo-area">
+
+      <div class="demo-card">
+
+        <div class="demo-top">
+          <strong>MAJ World Preview</strong>
+          <span class="demo-status">● Live Preview</span>
+        </div>
+
+        <div class="demo-image">
+          <div class="demo-image-placeholder">✦</div>
+        </div>
+
+        <div class="demo-info">
+          <h3>Beautiful Image Preview</h3>
+          <p>
+            আপনার ছবির জন্য তৈরি করুন সুন্দর ও আকর্ষণীয়
+            Smart Link Preview।
+          </p>
+        </div>
+
+        <div class="demo-link">
+          🔗 majworld.onrender.com/your-link
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+</section>
+
+<!-- FEATURES -->
+
+<section class="section" id="features">
+
+  <div class="container">
+
+    <div class="section-heading">
+      <div class="eyebrow">OUR FEATURES</div>
+
+      <h2>
+        এক প্ল্যাটফর্মে
+        <span class="gradient-text">সব সুবিধা</span>
+      </h2>
+
+      <p>
+        আপনার Smart Image Link তৈরি ও পরিচালনার জন্য প্রয়োজনীয়
+        সুবিধাগুলো সহজভাবে ব্যবহার করুন।
+      </p>
+    </div>
+
+    <div class="features">
+
+      <div class="feature-card">
+        <div class="feature-icon">🖼️</div>
+        <h3>Image Upload</h3>
+        <p>
+          নিজের ছবি আপলোড করে তৈরি করুন আকর্ষণীয় Image Link।
+        </p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">🔗</div>
+        <h3>Smart Link</h3>
+        <p>
+          ছবির জন্য তৈরি করুন সহজে শেয়ারযোগ্য আলাদা Link।
+        </p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">📱</div>
+        <h3>Facebook Preview</h3>
+        <p>
+          Facebook-এ শেয়ার করলে ছবির সুন্দর Preview দেখানোর সুবিধা।
+        </p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">👤</div>
+        <h3>Personal Dashboard</h3>
+        <p>
+          নিজের অ্যাকাউন্ট থেকে তৈরি করা লিংকগুলো পরিচালনা করুন।
+        </p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">📊</div>
+        <h3>Click Tracking</h3>
+        <p>
+          আপনার তৈরি লিংকে কতবার ক্লিক হয়েছে তা দেখুন।
+        </p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon">🔐</div>
+        <h3>Account Security</h3>
+        <p>
+          Email Verification ও ব্যক্তিগত User Account সুবিধা।
+        </p>
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+<!-- HOW IT WORKS -->
+
+<section class="section" id="how">
+
+  <div class="container">
+
+    <div class="section-heading">
+      <div class="eyebrow">HOW IT WORKS</div>
+
+      <h2>
+        মাত্র তিন ধাপে
+        <span class="gradient-text">Smart Link তৈরি</span>
+      </h2>
+
+      <p>
+        কোনো জটিলতা ছাড়াই সহজে ব্যবহার করুন MAJ World।
+      </p>
+    </div>
+
+    <div class="steps">
+
+      <div class="step">
+        <div class="step-number">1</div>
+        <h3>অ্যাকাউন্ট তৈরি করুন</h3>
+        <p>
+          নিজের Email দিয়ে Registration করে অ্যাকাউন্ট Verify করুন।
+        </p>
+      </div>
+
+      <div class="step">
+        <div class="step-number">2</div>
+        <h3>ছবি ও তথ্য যোগ করুন</h3>
+        <p>
+          ছবি, Title, Description ও Destination Link দিন।
+        </p>
+      </div>
+
+      <div class="step">
+        <div class="step-number">3</div>
+        <h3>লিংক শেয়ার করুন</h3>
+        <p>
+          তৈরি হওয়া Smart Link Copy করে Facebook-সহ
+          বিভিন্ন জায়গায় শেয়ার করুন।
+        </p>
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+<!-- CALL TO ACTION -->
+
+<section class="section">
+
+  <div class="container">
+
+    <div class="cta">
+
+      <h2>
+        আপনার Smart Link যাত্রা
+        <span class="gradient-text">শুরু হোক আজই!</span>
+      </h2>
+
+      <p>
+        নিজের অ্যাকাউন্ট তৈরি করুন এবং সহজেই ছবি দিয়ে
+        Smart Link তৈরি শুরু করুন।
+      </p>
+
+      <a href="/register" class="btn btn-primary">
+        Create Free Account →
       </a>
 
     </div>
-  </section>
 
-  <footer>MAJ World · Image Link Shortener</footer>
+  </div>
+
+</section>
 
 </main>
+
+<!-- FOOTER -->
+
+<footer>
+
+  <div class="container footer-content">
+
+    <div>
+      <a href="/" class="logo">
+        MAJ <span>WORLD</span>
+      </a>
+
+      <p style="margin-top:8px">
+        Smart Image Link Platform
+      </p>
+    </div>
+
+    <div class="footer-links">
+      <a href="/">Home</a>
+      <a href="/login">User Login</a>
+      <a href="/register">Registration</a>
+      <a href="/admin/login">Admin</a>
+    </div>
+
+    <p>
+      © <span id="year"></span> MAJ World. All Rights Reserved.
+    </p>
+
+  </div>
+
+</footer>
+
+<script>
+document.getElementById("year").textContent =
+  new Date().getFullYear();
+</script>
+
 </body>
 </html>
