@@ -880,3 +880,127 @@ footer {
     align-items: flex-start;
   }
 }
+/* PREMIUM URL SHORTENER TABLE */
+
+.link-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 18px;
+  border: 1px solid #e8eaf2;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.link-table {
+  width: 100%;
+  min-width: 850px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.link-table thead {
+  background: #f8f9fd;
+}
+
+.link-table th {
+  padding: 17px 14px;
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  border-bottom: 1px solid #e8eaf2;
+}
+
+.link-table td {
+  padding: 16px 14px;
+  font-size: 12px;
+  color: #344054;
+  border-bottom: 1px solid #f0f1f5;
+  vertical-align: middle;
+}
+
+.link-table tbody tr:hover {
+  background: #fafaff;
+}
+
+.link-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.original-url {
+  max-width: 220px;
+  overflow-wrap: anywhere;
+}
+
+.original-url a {
+  color: #475569;
+  text-decoration: none;
+}
+
+.short-url a {
+  color: #635bff;
+  font-weight: 700;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.link-table .link-actions {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+.link-table .link-actions button {
+  width: 34px;
+  height: 34px;
+  border: 1px solid #e7eaf2;
+  border-radius: 8px;
+  background: white;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.link-table .link-actions button:hover {
+  background: #f0efff;
+  border-color: #c7c2ff;
+  transform: translateY(-2px);
+}
+
+.image-link-list {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.link-thumb {
+  width: 76px;
+  height: 76px;
+  object-fit: cover;
+  border-radius: 9px;
+}
+
+.linkrow-content {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.linkrow-content p {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.linkrow-content a {
+  color: #635bff;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 560px) {
+  .link-table-wrap {
+    border-radius: 10px;
+  }
+
+  .link-table {
+    min-width: 850px;
+  }
+}
