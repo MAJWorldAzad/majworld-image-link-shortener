@@ -4,91 +4,244 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>My Dashboard - MAJ World</title>
+  <title>MAJ World - Premium Dashboard</title>
   <link rel="stylesheet" href="/style.css">
 </head>
-<body>
+<body class="dashboard-page">
 
-<main class="shell">
+<div class="app-layout">
 
-  <div class="top">
-    <div class="brand">MAJ <span>WORLD</span></div>
-    <button class="ghost" id="logoutButton" type="button">Logout</button>
-  </div>
+  <aside class="sidebar">
+    <div class="brand">
+      MAJ <span>WORLD</span>
+      <small>LINK MANAGEMENT</small>
+    </div>
 
-  <section class="hero">
-    <div class="tag">USER DASHBOARD</div>
-    <h1>আপনার Dashboard</h1>
-    <p>আপনার নিজের Smart Image Link তৈরি ও পরিচালনা করুন।</p>
-    <p id="userEmail"></p>
-  </section>
+    <div class="sidebar-label">WORKSPACE</div>
 
-  <section class="panel">
-    <h2>নতুন Smart Link তৈরি করুন</h2>
+    <nav class="side-nav">
+      <a href="#overview" class="nav-item active">⌂ <span>Overview</span></a>
+      <a href="#linkManager" class="nav-item">↗ <span>Link Manager</span></a>
+      <a href="#shortener" class="nav-item">🔗 <span>Link Shortener</span></a>
+      <a href="#imageLink" class="nav-item">▧ <span>Image to Link</span></a>
+      <a href="#analytics" class="nav-item">▥ <span>Analytics</span></a>
+      <a href="#qrCode" class="nav-item">▦ <span>QR Code</span></a>
+    </nav>
 
-    <form id="createForm">
+    <div class="sidebar-bottom">
+      <div class="sidebar-label">ACCOUNT</div>
+      <a href="#profile" class="nav-item">⚙ <span>Profile Settings</span></a>
+      <button class="nav-item logout-nav" id="logoutButton" type="button">
+        ⇥ <span>Logout</span>
+      </button>
+      <div class="sidebar-footer">MAJ World · Premium Workspace</div>
+    </div>
+  </aside>
 
-      <label>ছবি নির্বাচন করুন</label>
-      <input
-        type="file"
-        id="image"
-        accept="image/jpeg,image/png,image/webp"
-        required
-      >
+  <main class="main-content">
 
-      <label>Title</label>
-      <input
-        type="text"
-        id="title"
-        placeholder="ছবির শিরোনাম"
-        maxlength="150"
-        required
-      >
-
-      <label>Description</label>
-      <textarea
-        id="description"
-        placeholder="ছবির বিবরণ লিখুন"
-        maxlength="500"
-      ></textarea>
-
-      <label>Destination Link</label>
-      <input
-        type="url"
-        id="destination"
-        placeholder="https://example.com"
-        required
-      >
-
-      <div id="previewBox" class="preview-box">
-        <img id="previewImage" alt="Image preview">
+    <header class="dashboard-topbar">
+      <div>
+        <div class="tag">PREMIUM WORKSPACE</div>
+        <h2>My Dashboard</h2>
       </div>
 
-      <button class="button" type="submit" id="createButton">
-        Create Smart Link
-      </button>
+      <div class="top-actions">
+        <button class="ghost" id="languageButton" type="button">বাংলা / EN</button>
+        <div class="user-avatar">M</div>
+      </div>
+    </header>
 
-      <div id="createNotice" class="notice" role="status"></div>
+    <section class="welcome-section" id="overview">
+      <div>
+        <p class="welcome-small">WELCOME TO MAJ WORLD</p>
+        <h1>আপনার Digital Workspace</h1>
+        <p>আপনার সব Short Link এক জায়গা থেকে তৈরি ও পরিচালনা করুন।</p>
+        <p id="userEmail" class="user-email"></p>
+      </div>
+      <div class="welcome-icon">✦</div>
+    </section>
 
-    </form>
-  </section>
+    <section class="stats-grid">
+      <article class="stat-card">
+        <div class="stat-icon">🔗</div>
+        <p>Total Links</p>
+        <h2 id="totalLinks">—</h2>
+        <small>আপনার তৈরি মোট লিংক</small>
+      </article>
 
-  <section class="panel">
-    <div class="listhead">
-      <h2>আমার তৈরি লিংক</h2>
-      <button class="ghost" id="refreshButton" type="button">
-        Refresh
-      </button>
-    </div>
+      <article class="stat-card">
+        <div class="stat-icon">👆</div>
+        <p>Total Clicks</p>
+        <h2 id="totalClicks">—</h2>
+        <small>সর্বমোট লিংক ক্লিক</small>
+      </article>
 
-    <div id="linksList" class="links">
-      লিংক লোড হচ্ছে...
-    </div>
-  </section>
+      <article class="stat-card">
+        <div class="stat-icon">▧</div>
+        <p>Image Links</p>
+        <h2 id="imageLinks">—</h2>
+        <small>ছবি দিয়ে তৈরি লিংক</small>
+      </article>
 
-  <footer>MAJ World · My Dashboard</footer>
+      <article class="stat-card">
+        <div class="stat-icon">⚡</div>
+        <p>Short Links</p>
+        <h2 id="shortLinks">—</h2>
+        <small>সাধারণ URL Short Link</small>
+      </article>
+    </section>
 
-</main>
+    <section class="section-heading">
+      <div>
+        <h2>Create New Link</h2>
+        <p>আপনার প্রয়োজন অনুযায়ী লিংক তৈরি করুন।</p>
+      </div>
+    </section>
+
+    <section class="creation-grid">
+
+      <article class="feature-card" id="shortener">
+        <div class="feature-icon">🔗</div>
+        <span class="feature-tag">FAST & SIMPLE</span>
+        <h2>Link Shortener</h2>
+        <p>শুধু Destination URL দিয়ে ছোট লিংক তৈরি করুন।</p>
+
+        <form id="textCreateForm">
+          <label for="textTitle">Link Title</label>
+          <input
+            type="text"
+            id="textTitle"
+            placeholder="লিংকের নাম লিখুন"
+            maxlength="150"
+            required
+          >
+
+          <label for="textDescription">Description</label>
+          <textarea
+            id="textDescription"
+            placeholder="লিংকের বিবরণ"
+            maxlength="500"
+          ></textarea>
+
+          <label for="textDestination">Destination URL</label>
+          <input
+            type="url"
+            id="textDestination"
+            placeholder="https://example.com"
+            required
+          >
+
+          <button class="button" type="submit" id="textCreateButton">
+            Create Short Link
+          </button>
+
+          <div id="textCreateNotice" class="notice" role="status"></div>
+        </form>
+      </article>
+
+      <article class="feature-card" id="imageLink">
+        <div class="feature-icon">▧</div>
+        <span class="feature-tag">SOCIAL PREVIEW</span>
+        <h2>Image to Link</h2>
+        <p>ছবি, Title ও Description দিয়ে Smart Link তৈরি করুন।</p>
+
+        <form id="createForm">
+
+          <label for="image">ছবি নির্বাচন করুন</label>
+          <input
+            type="file"
+            id="image"
+            accept="image/jpeg,image/png,image/webp"
+            required
+          >
+
+          <label for="title">Title</label>
+          <input
+            type="text"
+            id="title"
+            placeholder="ছবির শিরোনাম"
+            maxlength="150"
+            required
+          >
+
+          <label for="description">Description</label>
+          <textarea
+            id="description"
+            placeholder="ছবির বিবরণ লিখুন"
+            maxlength="500"
+          ></textarea>
+
+          <label for="destination">Destination Link</label>
+          <input
+            type="url"
+            id="destination"
+            placeholder="https://example.com"
+            required
+          >
+
+          <div id="previewBox" class="preview-box">
+            <img id="previewImage" alt="Image preview">
+          </div>
+
+          <button class="button" type="submit" id="createButton">
+            Create Image Link
+          </button>
+
+          <div id="createNotice" class="notice" role="status"></div>
+        </form>
+      </article>
+
+    </section>
+
+    <section class="panel premium-panel" id="linkManager">
+      <div class="listhead">
+        <div>
+          <h2>Link Manager</h2>
+          <p>আপনার তৈরি সব লিংক এখানে পরিচালনা করুন।</p>
+        </div>
+
+        <button class="ghost" id="refreshButton" type="button">
+          ↻ Refresh
+        </button>
+      </div>
+
+      <div id="linksList" class="links">
+        লিংক লোড হচ্ছে...
+      </div>
+    </section>
+
+    <section class="tools-grid">
+
+      <article class="tool-card" id="analytics">
+        <div class="tool-icon">▥</div>
+        <h3>Analytics</h3>
+        <p>লিংকের ক্লিক ও পারফরম্যান্স বিশ্লেষণ করুন।</p>
+        <span class="coming-soon">ADVANCED ANALYTICS</span>
+      </article>
+
+      <article class="tool-card" id="qrCode">
+        <div class="tool-icon">▦</div>
+        <h3>QR Code Generator</h3>
+        <p>আপনার Short Link-এর QR Code তৈরি করুন।</p>
+        <span class="coming-soon">COMING SOON</span>
+      </article>
+
+      <article class="tool-card" id="profile">
+        <div class="tool-icon">⚙</div>
+        <h3>Profile Settings</h3>
+        <p>আপনার Account ও Profile পরিচালনা করুন।</p>
+        <span class="coming-soon">COMING SOON</span>
+      </article>
+
+    </section>
+
+    <footer class="dashboard-footer">
+      © 2026 MAJ World. All Rights Reserved.
+    </footer>
+
+  </main>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/dashboard.js"></script>
