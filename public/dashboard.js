@@ -387,6 +387,7 @@ function updateStatistics(links) {
   document.getElementById("imageLinks").textContent = imageLinks;
   document.getElementById("shortLinks").textContent = shortLinks;
 }
+
 function renderLinks() {
   const imageLinks = dashboardLinks.filter(
     item => Boolean(item.imagePath || item.image)
@@ -395,6 +396,12 @@ function renderLinks() {
   const textLinks = dashboardLinks.filter(
     item => !item.imagePath && !item.image
   );
+
+  // Short URL তৈরি
+  textLinks.forEach(item => {
+    item.shortUrl =
+      `https://majworld.onrender.com/${encodeURIComponent(item.code)}`;
+  });
 
   if (dashboardLinks.length === 0) {
     linksList.textContent = t("noLinks");
@@ -724,7 +731,79 @@ textCreateForm.addEventListener("submit", async event => {
     textCreateButton.textContent = t("createShort");
   }
 });
+async function copyLink(code) {
+  const item = dashboardLinks.find(link => link.code === code);
+  if (!item) return;
 
+  const url = `https://majworld.onrender.com/${encodeURIComponent(code)}`;
+
+  try {
+    await navigator.clipboard.writeText(url);
+    alert(t("copied"));
+  } catch {
+    alert(t("copyFailed"));
+  }
+}
+
+async function editLink(code) {
+  const item = dashboardLinks.find(link => link.code === code);
+  if (!item) return;
+
+  const destination = prompt(t("editPrompt"), item.destination);
+  if (destination === null) return;
+
+  try {
+    const result = await apiRequest(`/api/user/links/${encodeURIComponent(code)}`, {
+      method: "PATCH",
+      body: JSON.stringify({ destination })
+    });
+
+    item.destination = result.item.destination;
+    renderLinks();
+    alert(t("updateSuccess"));
+  } catch (error) {
+    alert(error.message);
+  }
+}
+
+async function toggleLink(code) {
+  const item = dashboardLinks.find(link => link.code === code);
+  if (!item) return;
+
+  try {
+    await apiRequest(`/api/user/links/${encodeURIComponent(code)}/status`, {
+      method: "PATCH",
+      body: JSON.stringify({
+        isDisabled: !item.isDisabled
+      })
+    });
+
+    item.isDisabled = !item.isDisabled;
+    renderLinks();
+  } catch (error) {
+    alert(error.message);
+  }
+}
+
+async function deleteLink(code) {
+  if (!confirm(t("confirmDelete"))) return;
+
+  try {
+    await apiRequest(`/api/user/links/${encodeURIComponent(code)}`, {
+      method: "DELETE"
+    });
+
+    dashboardLinks = dashboardLinks.filter(
+      item => item.code !== code
+    );
+
+    updateStatistics(dashboardLinks);
+    renderLinks();
+    alert(t("deleteSuccess"));
+  } catch (error) {
+    alert(error.message);
+  }
+}
 /* START */
 
 applyLanguage();
