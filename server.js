@@ -393,7 +393,154 @@ async function createPreviewJpeg(item) {
     .jpeg({ quality: 90 })
     .toBuffer();
 }
+// ======================================
+// USER LOGIN & PASSWORD RESET API
+// ======================================
 
+function looksLikeEmail(value) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+}
+
+async function findEmailByUsername(username) {
+  const target = String(username || "").trim().toLowerCase();
+
+  for (let page = 1; page <= 20; page++) {
+    const { data, error } = await supabase.auth.admin.listUsers({
+      page,
+      perPage: 1000
+    });
+
+    if (error) throw error;
+
+    const users = data.users || [];
+
+    const found = users.find(user =>
+      String(user.user_metadata?.username || "").toLowerCase() === target
+    );
+
+    if (found) return found.email;
+    if (users.length < 1000) break;
+  }
+
+  return null;
+}
+
+// LOGIN: Username অথবা Email
+app.post("/api/auth/login", async (req, res) => {
+  try {
+    const identifier = String(req.body.identifier || "").trim();
+    const password = String(req.body.password || "");
+
+    if (!identifier || !password) {
+      return res.status(400).json({
+        error: "Username/Email এবং Password দিন।"
+      });
+    }
+
+    let email = identifier;
+
+    if (!looksLikeEmail(identifier)) {
+      email = await findEmailByUsername(identifier);
+
+      if (!email) {
+        return res.status(401).json({
+          error: "Login তথ্য সঠিক নয়।"
+        });
+      }
+    }
+
+    const authClient = createAuthClient();
+
+    const { data, error } = await authClient.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error || !data.user) {
+      return res.status(401).json({
+        error: "Login তথ্য সঠিক নয়।"
+      });
+    }
+
+    if (!data.user.email_confirmed_at) {
+      await authClient.auth.signOut();
+
+      return res.status(403).json({
+        error: "আগে Email Verification সম্পন্ন করুন।"
+      });
+    }
+
+    return res.json({
+      ok: true,
+      session: {
+        access_token: data.session.access_token,
+        refresh_token: data.session.refresh_token
+      }
+    });
+
+  } catch (error) {
+    console.error("Login error:", error.message);
+
+    return res.status(500).json({
+      error: "Login করতে সমস্যা হয়েছে।"
+    });
+  }
+});
+
+// FORGOT PASSWORD: Username অথবা Email
+app.post("/api/auth/forgot-password", async (req, res) => {
+  try {
+    const identifier = String(req.body.identifier || "").trim();
+
+    if (!identifier) {
+      return res.status(400).json({
+        error: "Username অথবা Email দিন।"
+      });
+    }
+
+    let email = identifier;
+
+    if (!looksLikeEmail(identifier)) {
+      email = await findEmailByUsername(identifier);
+    }
+
+    if (email && looksLikeEmail(email)) {
+      const authClient = createAuthClient();
+
+      const { error } = await authClient.auth.resetPasswordForEmail(
+        email,
+        {
+          redirectTo: absoluteUrl(req, "/reset-password")
+        }
+      );
+
+      if (error) {
+        console.error("Password reset error:", error.message);
+      }
+    }
+
+    return res.json({
+      ok: true,
+      message: "অ্যাকাউন্ট থাকলে Password Reset Link ইমেইলে পাঠানো হয়েছে।"
+    });
+
+  } catch (error) {
+    console.error("Forgot password error:", error.message);
+
+    return res.status(500).json({
+      error: "অনুরোধটি সম্পন্ন করা যায়নি।"
+    });
+  }
+});
+
+// PASSWORD RESET PAGE
+app.get("/reset-password", (_req, res) => {
+  res.sendFile(path.join(ROOT, "public", "reset-password.html"));
+});
+
+// ======================================
+// END USER LOGIN & PASSWORD RESET API
+// ======================================
 // ======================================
 // PUBLIC AUTH CONFIG
 // ======================================
