@@ -255,7 +255,74 @@ const upload = multer({
     ));
   }
 });
+// ======================================
+// CREATE TEXT LINK HELPER
+// ======================================
 
+async function createTextLink(req, ownerId = null) {
+  const { title, description, destination } = req.body;
+
+  let parsed;
+
+  try {
+    parsed = new URL(String(destination || "").trim());
+  } catch {
+    const error = new Error("সঠিক Destination URL দিন।");
+    error.status = 400;
+    throw error;
+  }
+
+  if (!["http:", "https:"].includes(parsed.protocol)) {
+    const error = new Error("শুধু HTTP/HTTPS লিংক গ্রহণযোগ্য।");
+    error.status = 400;
+    throw error;
+  }
+
+  let code = slug();
+  let unique = false;
+
+  for (let i = 0; i < 10; i++) {
+    const { data, error } = await supabase
+      .from("links")
+      .select("code")
+      .eq("code", code)
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (!data) {
+      unique = true;
+      break;
+    }
+
+    code = slug();
+  }
+
+  if (!unique) {
+    throw new Error("Unique link code তৈরি করা যায়নি।");
+  }
+
+  const itemData = {
+    code,
+    title: (title || "MAJ World Link").slice(0, 120),
+    description: (description || "Short Link").slice(0, 300),
+    destination: parsed.href,
+    image_path: null,
+    clicks: 0,
+    created_at: Date.now(),
+    user_id: ownerId
+  };
+
+  const { data, error } = await supabase
+    .from("links")
+    .insert(itemData)
+    .select("*")
+    .single();
+
+  if (error) throw error;
+
+  return formatItem(data);
+}
 // ======================================
 // CREATE IMAGE LINK HELPER
 // ======================================
