@@ -1145,8 +1145,25 @@ app.get("/:code", async (req, res, next) => {
     );
 
     // Social crawler preview.
-    if (isCrawler) {
-      return res.type("html").send(`<!doctype html>
+   if (isCrawler) {
+  const hasImage = Boolean(item.imagePath);
+
+  const imageMeta = hasImage
+    ? `
+<meta property="og:image" content="${esc(imageUrl)}">
+<meta property="og:image:secure_url" content="${esc(imageUrl)}">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${esc(item.title)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="${esc(imageUrl)}">
+`
+    : `
+<meta name="twitter:card" content="summary">
+`;
+
+  return res.type("html").send(`<!doctype html>
 <html lang="bn">
 <head>
 <meta charset="utf-8">
@@ -1155,29 +1172,19 @@ app.get("/:code", async (req, res, next) => {
 <meta property="og:type" content="website">
 <meta property="og:title" content="${esc(item.title)}">
 <meta property="og:description" content="${esc(item.description)}">
-<meta property="og:image" content="${esc(imageUrl)}">
-<meta property="og:image:secure_url" content="${esc(imageUrl)}">
-<meta property="og:image:type" content="image/jpeg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="${esc(item.title)}">
+${imageMeta}
 <meta property="og:url" content="${esc(pageUrl)}">
 <meta property="og:site_name" content="MAJ World">
-
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="${esc(item.title)}">
-<meta name="twitter:description" content="${esc(item.description)}">
-<meta name="twitter:image" content="${esc(imageUrl)}">
 
 <title>${esc(item.title)}</title>
 </head>
 <body>
 <h1>${esc(item.title)}</h1>
 <p>${esc(item.description)}</p>
-<img src="${esc(imageUrl)}" alt="${esc(item.title)}">
+${hasImage ? `<img src="${esc(imageUrl)}" alt="${esc(item.title)}">` : ""}
 </body>
 </html>`);
-    }
+}
 
     // Count clicks.
     const { error: clickError } = await supabase.rpc(
