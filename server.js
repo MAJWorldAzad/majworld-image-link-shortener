@@ -163,8 +163,9 @@ function formatItem(row) {
     destination: row.destination,
     image: publicImageUrl(row.image_path),
     imagePath: row.image_path,
-    clicks: Number(row.clicks || 0),
-    createdAt: Number(row.created_at || 0)
+   clicks: Number(row.clicks || 0),
+createdAt: Number(row.created_at || 0),
+isDisabled: Boolean(row.is_disabled)
   };
 }
 
@@ -828,34 +829,7 @@ app.post(
   }
 );
 
-// ======================================
-// USER: GET OWN LINKS
-// ======================================
 
-app.get(
-  "/api/user/links",
-  requireUser,
-  async (req, res) => {
-    try {
-      const { data, error } = await supabase
-        .from("links")
-        .select("*")
-        .eq("user_id", req.user.id)
-        .order("created_at", { ascending: false });
-
-      if (error) throw error;
-
-      res.json((data || []).map(formatItem));
-
-    } catch (err) {
-      console.error("User load links error:", err);
-
-      res.status(500).json({
-        error: "তোমার লিংক লোড করা যায়নি।"
-      });
-    }
-  }
-);
 // ======================================
 // USER: CREATE TEXT SHORT LINK
 // ======================================
@@ -882,35 +856,64 @@ app.post(
     }
   }
 );
-// ======================================
-// USER: CREATE OWN LINK
+
+ // ======================================
+// USER: GET OWN LINKS
 // ======================================
 
-app.post(
+app.get(
   "/api/user/links",
   requireUser,
-  upload.single("image"),
   async (req, res) => {
     try {
-      const item = await createImageLink(req, req.user.id);
+      const { data, error } = await supabase
+        .from("links")
+        .select("*")
+        .eq("user_id", req.user.id)
+        .order("created_at", { ascending: false });
 
-      res.json({
-        ok: true,
-        link: absoluteUrl(req, `/${item.code}`),
-        item
-      });
+      if (error) throw error;
+
+      const items = (data || []).map(formatItem);
+
+      const { data: visitorCounts, error: visitorError } =
+        await supabase.rpc("get_user_link_unique_counts", {
+          p_user_id: req.user.id
+        });
+
+      if (visitorError) throw visitorError;
+
+      const visitorMap = new Map(
+        (visitorCounts || []).map(row => [
+          row.code,
+          Number(row.unique_visitors || 0)
+        ])
+      );
+
+      res.json(
+        items.map(item => ({
+          ...item,
+          uniqueVisitors: visitorMap.get(item.code) || 0
+        }))
+      );
 
     } catch (err) {
-      console.error("User create link error:", err);
+      console.error("User load links error:", err);
 
-      res.status(err.status || 500).json({
-        error: err.message || "লিংক তৈরি করা যায়নি।"
+      res.status(500).json({
+        error: "তোমার লিংক লোড করা যায়নি।"
       });
     }
   }
 );
+
 // ======================================
 // USER: EDIT LINK DESTINATION
+// ======================================
+
+
+// ======================================
+// USER: EDIT TEXT SHORT LINK DESTINATION
 // ======================================
 
 app.patch(
@@ -945,6 +948,7 @@ app.patch(
         })
         .eq("code", req.params.code)
         .eq("user_id", req.user.id)
+        .is("image_path", null)
         .select("*")
         .maybeSingle();
 
@@ -952,13 +956,13 @@ app.patch(
 
       if (!data) {
         return res.status(404).json({
-          error: "লিংক পাওয়া যায়নি অথবা এটি তোমার লিংক নয়।"
+          error: "URL Short Link পাওয়া যায়নি।"
         });
       }
 
       res.json({
         ok: true,
-        message: "Destination সফলভাবে পরিবর্তন হয়েছে।",
+        message: "Original URL সফলভাবে পরিবর্তন হয়েছে।",
         item: formatItem(data)
       });
 
@@ -966,11 +970,63 @@ app.patch(
       console.error("User edit link error:", err);
 
       res.status(500).json({
-        error: "লিংক পরিবর্তন করা যায়নি।"
+        error: "Original URL পরিবর্তন করা যায়নি।"
       });
     }
   }
 );
+
+// ======================================
+// USER: ENABLE / DISABLE TEXT SHORT LINK
+// ======================================
+
+app.patch(
+  "/api/user/links/:code/status",
+  requireUser,
+  async (req, res) => {
+    try {
+      const isDisabled = req.body.isDisabled;
+
+      if (typeof isDisabled !== "boolean") {
+        return res.status(400).json({
+          error: "সঠিক Link Status দিন।"
+        });
+      }
+
+      const { data, error } = await supabase
+        .from("links")
+        .update({
+          is_disabled: isDisabled
+        })
+        .eq("code", req.params.code)
+        .eq("user_id", req.user.id)
+        .is("image_path", null)
+        .select("*")
+        .maybeSingle();
+
+      if (error) throw error;
+
+      if (!data) {
+        return res.status(404).json({
+          error: "URL Short Link পাওয়া যায়নি।"
+        });
+      }
+
+      res.json({
+        ok: true,
+        item: formatItem(data)
+      });
+
+    } catch (err) {
+      console.error("Link status error:", err);
+
+      res.status(500).json({
+        error: "লিংকের Status পরিবর্তন করা যায়নি।"
+      });
+    }
+  }
+);
+
 // ======================================
 // USER: DELETE OWN LINK
 // ======================================
@@ -1128,7 +1184,11 @@ app.get("/:code", async (req, res, next) => {
         path.join(ROOT, "public", "404.html")
       );
     }
-
+if (item.isDisabled) {
+  return res.status(410).send(
+    "এই লিংকটি বর্তমানে বন্ধ রয়েছে।"
+  );
+}
     const ua = req.get("user-agent") || "";
 
     const isCrawler =
@@ -1186,7 +1246,8 @@ ${hasImage ? `<img src="${esc(imageUrl)}" alt="${esc(item.title)}">` : ""}
 </html>`);
 }
 
-    // Count clicks.
+
+    // Count all clicks
     const { error: clickError } = await supabase.rpc(
       "increment_link_click",
       { p_code: item.code }
@@ -1196,7 +1257,50 @@ ${hasImage ? `<img src="${esc(imageUrl)}" alt="${esc(item.title)}">` : ""}
       console.error("Click count error:", clickError);
     }
 
+    // Get or create anonymous visitor ID
+    const cookieName = "majworld_vid";
+    const cookieHeader = req.get("cookie") || "";
+    const visitorCookie = cookieHeader.match(
+      /(?:^|;\s*)majworld_vid=([a-f0-9]{64})(?:;|$)/
+    );
+
+    let visitorId;
+
+    if (visitorCookie) {
+      visitorId = visitorCookie[1];
+    } else {
+      visitorId = crypto.randomBytes(32).toString("hex");
+
+      const isSecure =
+        req.secure ||
+        req.get("x-forwarded-proto") === "https";
+
+      res.append(
+        "Set-Cookie",
+        `${cookieName}=${visitorId}; Max-Age=31536000; Path=/; HttpOnly; SameSite=Lax${isSecure ? "; Secure" : ""}`
+      );
+    }
+
+    // Hash visitor ID before storing it
+    const visitorHash = crypto
+      .createHmac("sha256", SESSION_SECRET)
+      .update(visitorId)
+      .digest("hex");
+
+    // Save click event for unique visitor analytics
+    const { error: visitorError } = await supabase
+      .from("link_click_events")
+      .insert({
+        code: item.code,
+        visitor_hash: visitorHash
+      });
+
+    if (visitorError) {
+      console.error("Visitor tracking error:", visitorError);
+    }
+
     res.redirect(302, item.destination);
+
 
   } catch (err) {
     console.error("Short link error:", err);
