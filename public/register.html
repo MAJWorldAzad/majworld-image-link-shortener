@@ -8,6 +8,39 @@
   <link rel="stylesheet" href="/style.css">
 
   <style>
+    .register-top {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 15px;
+    }
+
+    .language-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px;
+      border: 1px solid #dbe4f0;
+      border-radius: 25px;
+      background: #f8fafc;
+    }
+
+    .language-switch button {
+      border: 0;
+      border-radius: 20px;
+      padding: 7px 13px;
+      background: transparent;
+      color: #475569;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .language-switch button.active {
+      background: #2877f5;
+      color: white;
+    }
+
     .register-form label {
       display: block;
       margin: 15px 0 7px;
@@ -93,11 +126,6 @@
       font-weight: normal;
     }
 
-    .agree-row a {
-      color: #2877f5;
-      text-decoration: underline;
-    }
-
     #registerButton:disabled {
       opacity: .55;
       cursor: not-allowed;
@@ -123,18 +151,28 @@
 
   <section class="panel">
 
-    <div class="tag">CREATE ACCOUNT</div>
+    <div class="register-top">
+      <div class="language-switch" aria-label="Select language">
+        <button type="button" id="langBn" class="active">বাংলা</button>
+        <button type="button" id="langEn">English</button>
+      </div>
+    </div>
 
-    <h1>নতুন অ্যাকাউন্ট তৈরি করুন</h1>
+    <div class="tag" data-i18n="tag">CREATE ACCOUNT</div>
 
-    <p>MAJ World ব্যবহার করতে নিচের তথ্যগুলো পূরণ করুন।</p>
+    <h1 data-i18n="heading">নতুন অ্যাকাউন্ট তৈরি করুন</h1>
+
+    <p data-i18n="intro">
+      MAJ World ব্যবহার করতে নিচের তথ্যগুলো পূরণ করুন।
+    </p>
 
     <form id="registerForm" class="register-form">
 
-      <label for="name">আপনার পূর্ণ নাম</label>
+      <label for="name" data-i18n="nameLabel">আপনার পূর্ণ নাম</label>
       <input
         type="text"
         id="name"
+        data-i18n-placeholder="namePlaceholder"
         placeholder="আপনার নাম"
         maxlength="80"
         autocomplete="name"
@@ -152,7 +190,7 @@
         autocomplete="username"
         required
       >
-      <div class="field-help">
+      <div class="field-help" data-i18n="usernameHelp">
         ৩–২০ অক্ষর। ইংরেজি অক্ষর, সংখ্যা ও Underscore (_) ব্যবহার করুন।
       </div>
 
@@ -164,7 +202,7 @@
         autocomplete="email"
         required
       >
-      <div class="field-help">
+      <div class="field-help" data-i18n="emailHelp">
         শুধুমাত্র @gmail.com ইমেইল গ্রহণযোগ্য।
       </div>
 
@@ -173,6 +211,7 @@
         <input
           type="password"
           id="password"
+          data-i18n-placeholder="passwordPlaceholder"
           placeholder="কমপক্ষে ৮ অক্ষর"
           minlength="8"
           autocomplete="new-password"
@@ -187,11 +226,14 @@
         >👁</button>
       </div>
 
-      <label for="confirmPassword">Confirm Password</label>
+      <label for="confirmPassword" data-i18n="confirmLabel">
+        Confirm Password
+      </label>
       <div class="password-wrap">
         <input
           type="password"
           id="confirmPassword"
+          data-i18n-placeholder="confirmPlaceholder"
           placeholder="আবার Password লিখুন"
           minlength="8"
           autocomplete="new-password"
@@ -201,14 +243,16 @@
           class="eye-button"
           type="button"
           data-toggle="confirmPassword"
-          aria-label="Show confirm password"
+          aria-label="Show password"
           title="Show password"
         >👁</button>
       </div>
 
       <div class="contact-section">
 
-        <label for="contactType">যোগাযোগের মাধ্যম নির্বাচন করুন</label>
+        <label for="contactType" data-i18n="contactMethod">
+          যোগাযোগের মাধ্যম নির্বাচন করুন
+        </label>
 
         <select id="contactType" required>
           <option value="telegram">Telegram</option>
@@ -222,7 +266,7 @@
         <input
           type="text"
           id="contactId"
-          placeholder="আপনার Telegram Username"
+          placeholder="যেমন: @your_username"
           maxlength="100"
           autocomplete="off"
           required
@@ -241,7 +285,7 @@
           required
         >
 
-        <label for="agreeTerms">
+        <label for="agreeTerms" data-i18n="terms">
           I Agree — আমি MAJ World-এর নিয়ম ও শর্তাবলি এবং Privacy Policy মেনে নিচ্ছি।
         </label>
       </div>
@@ -250,6 +294,7 @@
         class="button"
         type="submit"
         id="registerButton"
+        data-i18n="createButton"
       >
         Create Account
       </button>
@@ -258,11 +303,12 @@
 
     </form>
 
-    <p>আগে অ্যাকাউন্ট আছে?
-      <a href="/login">Login করুন</a>
+    <p>
+      <span data-i18n="alreadyAccount">আগে অ্যাকাউন্ট আছে?</span>
+      <a href="/login" data-i18n="loginLink">Login করুন</a>
     </p>
 
-    <p><a href="/">Home Page</a></p>
+    <p><a href="/" data-i18n="homeLink">Home Page</a></p>
 
   </section>
 </main>
