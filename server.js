@@ -53,7 +53,19 @@ const supabase = createClient(
     }
   }
 );
-
+// Public Auth client factory
+function createAuthClient() {
+  return createClient(
+    SUPABASE_URL,
+    SUPABASE_ANON_KEY,
+    {
+      auth: {
+        autoRefreshToken: false,
+        persistSession: false
+      }
+    }
+  );
+}
 // ======================================
 // APP CONFIGURATION
 // ======================================
