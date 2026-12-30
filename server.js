@@ -852,7 +852,32 @@ app.get(
     }
   }
 );
+// ======================================
+// USER: CREATE TEXT SHORT LINK
+// ======================================
 
+app.post(
+  "/api/user/links/short",
+  requireUser,
+  async (req, res) => {
+    try {
+      const item = await createTextLink(req, req.user.id);
+
+      res.json({
+        ok: true,
+        link: absoluteUrl(req, `/${item.code}`),
+        item
+      });
+
+    } catch (err) {
+      console.error("User create short link error:", err);
+
+      res.status(err.status || 500).json({
+        error: err.message || "Short Link তৈরি করা যায়নি।"
+      });
+    }
+  }
+);
 // ======================================
 // USER: CREATE OWN LINK
 // ======================================
