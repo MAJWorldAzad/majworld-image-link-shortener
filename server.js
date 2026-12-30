@@ -144,6 +144,10 @@ function loggedIn(req, res, next) {
 }
 
 function publicImageUrl(imagePath) {
+  if (!imagePath) {
+    return "";
+  }
+
   const { data } = supabase.storage
     .from(SUPABASE_BUCKET)
     .getPublicUrl(imagePath);
