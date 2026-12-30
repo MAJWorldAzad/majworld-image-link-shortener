@@ -1,6 +1,8 @@
 
 let supabaseClient;
 let currentSession = null;
+let currentLanguage = localStorage.getItem("majworld_language") || "bn";
+let dashboardLinks = [];
 
 const linksList = document.getElementById("linksList");
 const createForm = document.getElementById("createForm");
@@ -11,18 +13,350 @@ const textCreateForm = document.getElementById("textCreateForm");
 const textCreateButton = document.getElementById("textCreateButton");
 const textCreateNotice = document.getElementById("textCreateNotice");
 
-function showMessage(message, isError = false) {
-  createNotice.textContent = message;
-  createNotice.style.color = isError ? "#dc2626" : "#15803d";
+const translations = {
+  bn: {
+    pageTitle: "MAJ World - প্রিমিয়াম ড্যাশবোর্ড",
+    dashboard: "আমার ড্যাশবোর্ড",
+    premium: "প্রিমিয়াম ওয়ার্কস্পেস",
+    workspace: "ওয়ার্কস্পেস",
+    account: "অ্যাকাউন্ট",
+    overview: "ওভারভিউ",
+    linkManager: "লিংক ম্যানেজার",
+    shortener: "লিংক শর্টনার",
+    imageLink: "ইমেজ টু লিংক",
+    analytics: "অ্যানালিটিক্স",
+    qrCode: "QR কোড",
+    profile: "প্রোফাইল সেটিংস",
+    logout: "লগআউট",
+    welcome: "আপনার ডিজিটাল ওয়ার্কস্পেস",
+    welcomeText: "আপনার সব Short Link এক জায়গা থেকে তৈরি ও পরিচালনা করুন।",
+    totalLinks: "মোট লিংক",
+    totalClicks: "মোট ক্লিক",
+    imageLinks: "ইমেজ লিংক",
+    shortLinks: "সাধারণ শর্ট লিংক",
+    totalLinksHelp: "আপনার তৈরি মোট লিংক",
+    totalClicksHelp: "সর্বমোট লিংক ক্লিক",
+    imageLinksHelp: "ছবি দিয়ে তৈরি লিংক",
+    shortLinksHelp: "সাধারণ URL Short Link",
+    createHeading: "নতুন লিংক তৈরি করুন",
+    createDescription: "আপনার প্রয়োজন অনুযায়ী লিংক তৈরি করুন।",
+    fastSimple: "দ্রুত ও সহজ",
+    socialPreview: "সোশ্যাল প্রিভিউ",
+    shortTitle: "Link Shortener",
+    shortDescription: "শুধু Destination URL দিয়ে ছোট লিংক তৈরি করুন।",
+    imageTitle: "Image to Link",
+    imageDescription: "ছবি, Title ও Description দিয়ে Smart Link তৈরি করুন।",
+    linkTitle: "লিংকের নাম",
+    description: "বিবরণ",
+    destination: "গন্তব্য URL",
+    selectImage: "ছবি নির্বাচন করুন",
+    imageTitleLabel: "ছবির শিরোনাম",
+    imageDescriptionLabel: "ছবির বিবরণ",
+    imageDestination: "গন্তব্য লিংক",
+    createShort: "Short Link তৈরি করুন",
+    createImage: "Image Link তৈরি করুন",
+    creating: "তৈরি হচ্ছে...",
+    linkManagerTitle: "Link Manager",
+    linkManagerDescription: "আপনার তৈরি সব লিংক এখানে পরিচালনা করুন।",
+    refresh: "রিফ্রেশ",
+    analyticsDescription: "লিংকের ক্লিক ও পারফরম্যান্স বিশ্লেষণ করুন।",
+    qrDescription: "আপনার Short Link-এর QR Code তৈরি করুন।",
+    profileDescription: "আপনার Account ও Profile পরিচালনা করুন।",
+    advancedAnalytics: "অ্যাডভান্সড অ্যানালিটিক্স",
+    comingSoon: "শীঘ্রই আসছে",
+    footer: "© 2026 MAJ World. সর্বস্বত্ব সংরক্ষিত।",
+    loading: "লিংক লোড হচ্ছে...",
+    noLinks: "এখনো কোনো লিংক তৈরি করেননি।",
+    copy: "কপি",
+    copied: "কপি হয়েছে!",
+    edit: "এডিট",
+    delete: "ডিলিট",
+    clicks: "ক্লিক",
+    imageType: "ইমেজ লিংক",
+    textType: "সাধারণ লিংক",
+    editPrompt: "নতুন Destination URL লিখুন:",
+    confirmDelete: "আপনি কি এই লিংকটি ডিলিট করতে চান?",
+    copyFailed: "লিংক কপি করা যায়নি।",
+    loginAgain: "আবার Login করুন।",
+    configError: "Supabase configuration পাওয়া যায়নি।",
+    imageRequired: "একটি ছবি নির্বাচন করুন।",
+    invalidImage: "শুধু JPG, PNG অথবা WebP ছবি নির্বাচন করুন।",
+    imageTooLarge: "ছবির সাইজ সর্বোচ্চ ৫ MB হতে পারবে।",
+    imageSuccess: "আপনার Image Link তৈরি হয়েছে!",
+    shortSuccess: "আপনার Short Link তৈরি হয়েছে!",
+    updateSuccess: "Destination URL আপডেট হয়েছে!",
+    deleteSuccess: "লিংক ডিলিট হয়েছে!",
+    requestFailed: "Request ব্যর্থ হয়েছে।",
+    untitled: "নামহীন লিংক",
+    imagePlaceholder: "ছবির শিরোনাম লিখুন",
+    descriptionPlaceholder: "ছবির বিবরণ লিখুন",
+    linkPlaceholder: "লিংকের নাম লিখুন",
+    textDescriptionPlaceholder: "লিংকের বিবরণ লিখুন",
+    urlPlaceholder: "https://example.com",
+    language: "English"
+  },
+
+  en: {
+    pageTitle: "MAJ World - Premium Dashboard",
+    dashboard: "My Dashboard",
+    premium: "PREMIUM WORKSPACE",
+    workspace: "WORKSPACE",
+    account: "ACCOUNT",
+    overview: "Overview",
+    linkManager: "Link Manager",
+    shortener: "Link Shortener",
+    imageLink: "Image to Link",
+    analytics: "Analytics",
+    qrCode: "QR Code",
+    profile: "Profile Settings",
+    logout: "Logout",
+    welcome: "Your Digital Workspace",
+    welcomeText: "Create and manage all your short links from one place.",
+    totalLinks: "Total Links",
+    totalClicks: "Total Clicks",
+    imageLinks: "Image Links",
+    shortLinks: "Short Links",
+    totalLinksHelp: "Total links you have created",
+    totalClicksHelp: "Total clicks on your links",
+    imageLinksHelp: "Links created with images",
+    shortLinksHelp: "Regular URL short links",
+    createHeading: "Create New Link",
+    createDescription: "Create links according to your needs.",
+    fastSimple: "FAST & SIMPLE",
+    socialPreview: "SOCIAL PREVIEW",
+    shortTitle: "Link Shortener",
+    shortDescription: "Create a short link using only a destination URL.",
+    imageTitle: "Image to Link",
+    imageDescription: "Create a smart link with an image, title and description.",
+    linkTitle: "Link Title",
+    description: "Description",
+    destination: "Destination URL",
+    selectImage: "Choose Image",
+    imageTitleLabel: "Image Title",
+    imageDescriptionLabel: "Image Description",
+    imageDestination: "Destination Link",
+    createShort: "Create Short Link",
+    createImage: "Create Image Link",
+    creating: "Creating...",
+    linkManagerTitle: "Link Manager",
+    linkManagerDescription: "Manage all your created links here.",
+    refresh: "Refresh",
+    analyticsDescription: "Analyze link clicks and performance.",
+    qrDescription: "Generate QR codes for your short links.",
+    profileDescription: "Manage your account and profile.",
+    advancedAnalytics: "ADVANCED ANALYTICS",
+    comingSoon: "COMING SOON",
+    footer: "© 2026 MAJ World. All Rights Reserved.",
+    loading: "Loading links...",
+    noLinks: "You have not created any links yet.",
+    copy: "Copy",
+    copied: "Copied!",
+    edit: "Edit",
+    delete: "Delete",
+    clicks: "Clicks",
+    imageType: "Image Link",
+    textType: "Regular Link",
+    editPrompt: "Enter the new destination URL:",
+    confirmDelete: "Are you sure you want to delete this link?",
+    copyFailed: "Could not copy the link.",
+    loginAgain: "Please login again.",
+    configError: "Supabase configuration not found.",
+    imageRequired: "Please select an image.",
+    invalidImage: "Only JPG, PNG or WebP images are allowed.",
+    imageTooLarge: "Image size must not exceed 5 MB.",
+    imageSuccess: "Your Image Link has been created!",
+    shortSuccess: "Your Short Link has been created!",
+    updateSuccess: "Destination URL updated!",
+    deleteSuccess: "Link deleted!",
+    requestFailed: "Request failed.",
+    untitled: "Untitled Link",
+    imagePlaceholder: "Enter image title",
+    descriptionPlaceholder: "Enter image description",
+    linkPlaceholder: "Enter link title",
+    textDescriptionPlaceholder: "Enter link description",
+    urlPlaceholder: "https://example.com",
+    language: "বাংলা"
+  }
+};
+
+function t(key) {
+  return translations[currentLanguage][key] || key;
 }
 
-function showTextMessage(message, isError = false) {
-  textCreateNotice.textContent = message;
-  textCreateNotice.style.color = isError ? "#dc2626" : "#15803d";
+function showMessage(message, isError = false, target = createNotice) {
+  if (!target) return;
+
+  target.textContent = message;
+  target.style.color = isError ? "#dc2626" : "#15803d";
 }
 
 function escapeText(value) {
   return String(value ?? "");
+}
+
+function applyLanguage() {
+  const lang = translations[currentLanguage];
+
+  document.documentElement.lang = currentLanguage;
+  document.title = lang.pageTitle;
+
+  const setText = (selector, value) => {
+    const element = document.querySelector(selector);
+    if (element) element.textContent = value;
+  };
+
+  setText(".sidebar-label", lang.workspace);
+  setText(".sidebar-bottom .sidebar-label", lang.account);
+
+  const navItems = document.querySelectorAll(".side-nav .nav-item span");
+  const navKeys = [
+    "overview",
+    "linkManager",
+    "shortener",
+    "imageLink",
+    "analytics",
+    "qrCode"
+  ];
+
+  navItems.forEach((element, index) => {
+    if (navKeys[index]) element.textContent = lang[navKeys[index]];
+  });
+
+  const profileNav = document.querySelector(
+    '.sidebar-bottom a.nav-item span'
+  );
+  if (profileNav) profileNav.textContent = lang.profile;
+
+  const logoutText = document.querySelector(".logout-nav span");
+  if (logoutText) logoutText.textContent = lang.logout;
+
+  setText(".dashboard-topbar .tag", lang.premium);
+  setText(".dashboard-topbar h2", lang.dashboard);
+  setText("#languageButton", lang.language);
+
+  setText(".welcome-section h1", lang.welcome);
+  setText(".welcome-section > div > p:not(.welcome-small):not(.user-email)", lang.welcomeText);
+
+  const statCards = document.querySelectorAll(".stat-card");
+  const statKeys = [
+    ["totalLinks", "totalLinksHelp"],
+    ["totalClicks", "totalClicksHelp"],
+    ["imageLinks", "imageLinksHelp"],
+    ["shortLinks", "shortLinksHelp"]
+  ];
+
+  statCards.forEach((card, index) => {
+    if (!statKeys[index]) return;
+    const texts = card.querySelectorAll("p, small");
+    if (texts[0]) texts[0].textContent = lang[statKeys[index][0]];
+    if (texts[1]) texts[1].textContent = lang[statKeys[index][1]];
+  });
+
+  setText(".section-heading h2", lang.createHeading);
+  setText(".section-heading p", lang.createDescription);
+
+  const shortCard = document.getElementById("shortener");
+  if (shortCard) {
+    setText("#shortener .feature-tag", lang.fastSimple);
+    setText("#shortener h2", lang.shortTitle);
+    setText("#shortener > p", lang.shortDescription);
+    setText('#shortener label[for="textTitle"]', lang.linkTitle);
+    setText('#shortener label[for="textDescription"]', lang.description);
+    setText('#shortener label[for="textDestination"]', lang.destination);
+    setText("#textCreateButton", lang.createShort);
+
+    document.getElementById("textTitle").placeholder = lang.linkPlaceholder;
+    document.getElementById("textDescription").placeholder = lang.textDescriptionPlaceholder;
+    document.getElementById("textDestination").placeholder = lang.urlPlaceholder;
+  }
+
+  const imageCard = document.getElementById("imageLink");
+  if (imageCard) {
+    setText("#imageLink .feature-tag", lang.socialPreview);
+    setText("#imageLink h2", lang.imageTitle);
+    setText("#imageLink > p", lang.imageDescription);
+    setText('#imageLink label[for="image"]', lang.selectImage);
+    setText('#imageLink label[for="title"]', lang.imageTitleLabel);
+    setText('#imageLink label[for="description"]', lang.imageDescriptionLabel);
+    setText('#imageLink label[for="destination"]', lang.imageDestination);
+    setText("#createButton", lang.createImage);
+
+    document.getElementById("title").placeholder = lang.imagePlaceholder;
+    document.getElementById("description").placeholder = lang.descriptionPlaceholder;
+    document.getElementById("destination").placeholder = lang.urlPlaceholder;
+  }
+
+  setText("#linkManager h2", lang.linkManagerTitle);
+  setText("#linkManager .listhead p", lang.linkManagerDescription);
+  setText("#refreshButton", "↻ " + lang.refresh);
+
+  const toolCards = document.querySelectorAll(".tool-card");
+
+  const toolData = [
+    ["analytics", "analyticsDescription", "advancedAnalytics"],
+    ["qrCode", "qrDescription", "comingSoon"],
+    ["profile", "profileDescription", "comingSoon"]
+  ];
+
+  toolCards.forEach((card, index) => {
+    if (!toolData[index]) return;
+    const [titleKey, descriptionKey, badgeKey] = toolData[index];
+
+    const heading = card.querySelector("h3");
+    const description = card.querySelector("p");
+    const badge = card.querySelector(".coming-soon");
+
+    if (heading) heading.textContent = lang[titleKey];
+    if (description) description.textContent = lang[descriptionKey];
+    if (badge) badge.textContent = lang[badgeKey];
+  });
+
+  setText(".dashboard-footer", lang.footer);
+
+  localStorage.setItem("majworld_language", currentLanguage);
+
+  if (dashboardLinks.length) {
+    renderLinks();
+  }
+}
+
+async function apiRequest(url, options = {}) {
+  const { data, error } = await supabaseClient.auth.getSession();
+
+  if (error || !data.session) {
+    window.location.href = "/login";
+    throw new Error(t("loginAgain"));
+  }
+
+  currentSession = data.session;
+
+  const headers = {
+    ...(options.headers || {}),
+    Authorization: `Bearer ${currentSession.access_token}`
+  };
+
+  if (
+    options.body &&
+    typeof options.body === "object" &&
+    !(options.body instanceof FormData)
+  ) {
+    headers["Content-Type"] = "application/json";
+  }
+
+  const response = await fetch(url, {
+    ...options,
+    headers
+  });
+
+  const result = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(
+      result.error || result.message || t("requestFailed")
+    );
+  }
+
+  return result;
 }
 
 function updateStatistics(links) {
@@ -45,196 +379,157 @@ function updateStatistics(links) {
   document.getElementById("shortLinks").textContent = shortLinks;
 }
 
-async function apiRequest(url, options = {}) {
-  const { data, error } = await supabaseClient.auth.getSession();
+function renderLinks() {
+  linksList.replaceChildren();
 
-  if (error || !data.session) {
-    window.location.href = "/login";
-    throw new Error("আবার Login করুন।");
+  if (!dashboardLinks.length) {
+    linksList.textContent = t("noLinks");
+    return;
   }
 
-  currentSession = data.session;
+  dashboardLinks.forEach(item => {
+    const row = document.createElement("div");
+    row.className = "linkrow";
 
-  const headers = {
-    ...(options.headers || {}),
-    Authorization: `Bearer ${currentSession.access_token}`
-  };
-
-  const response = await fetch(url, {
-    ...options,
-    headers
-  });
-
-  const result = await response.json().catch(() => ({}));
-
-  if (!response.ok) {
-    throw new Error(
-      result.error || result.message || "Request ব্যর্থ হয়েছে।"
-    );
-  }
-
-  return result;
-}
-
-function createLinkElement(item) {
-  const row = document.createElement("div");
-  row.className = "linkrow";
-
-  const info = document.createElement("div");
-  info.className = "linkinfo";
-
-  const title = document.createElement("strong");
-  title.textContent = escapeText(item.title || "Untitled");
-
-  const type = document.createElement("span");
-  type.className = "link-type";
-  type.textContent = item.imagePath || item.image
-    ? "Image Link"
-    : "Short Link";
-
-  const url = document.createElement("a");
-  url.href =
-    `${window.location.origin}/${encodeURIComponent(item.code)}`;
-  url.target = "_blank";
-  url.rel = "noopener noreferrer";
-  url.textContent = url.href;
-
-  const clicks = document.createElement("p");
-  clicks.textContent = `Clicks: ${Number(item.clicks || 0)}`;
-
-  const destination = document.createElement("small");
-  destination.textContent = `Destination: ${escapeText(item.destination)}`;
-
-  info.append(title, type, url, clicks, destination);
-
-  const actions = document.createElement("div");
-  actions.className = "link-actions";
-
-  const copyButton = document.createElement("button");
-  copyButton.className = "ghost";
-  copyButton.type = "button";
-  copyButton.textContent = "Copy";
-
-  copyButton.addEventListener("click", async () => {
-    try {
-      await navigator.clipboard.writeText(url.href);
-      copyButton.textContent = "Copied!";
-
-      setTimeout(() => {
-        copyButton.textContent = "Copy";
-      }, 1500);
-
-    } catch {
-      alert("লিংক Copy করা যায়নি।");
-    }
-  });
-
-  const editButton = document.createElement("button");
-  editButton.className = "ghost";
-  editButton.type = "button";
-  editButton.textContent = "Edit Destination";
-
-  editButton.addEventListener("click", async () => {
-    const newDestination = prompt(
-      "নতুন Destination URL লিখুন:",
-      item.destination || ""
-    );
-
-    if (newDestination === null) return;
-
-    const destinationValue = newDestination.trim();
-
-    if (!destinationValue) {
-      alert("Destination URL খালি রাখা যাবে না।");
-      return;
+    if (item.image) {
+      const image = document.createElement("img");
+      image.src = item.image;
+      image.alt = item.title || "";
+      row.appendChild(image);
     }
 
-    try {
-      const parsed = new URL(destinationValue);
+    const info = document.createElement("div");
+    info.className = "linkinfo";
 
-      if (!["http:", "https:"].includes(parsed.protocol)) {
-        throw new Error("শুধু HTTP অথবা HTTPS URL গ্রহণযোগ্য।");
+    const title = document.createElement("strong");
+    title.textContent = escapeText(item.title || t("untitled"));
+
+    const type = document.createElement("span");
+    type.className = "link-type";
+
+    const hasImage = Boolean(item.imagePath || item.image);
+    type.textContent = hasImage ? t("imageType") : t("textType");
+
+    const url = document.createElement("a");
+    url.href = `${window.location.origin}/${encodeURIComponent(item.code)}`;
+    url.target = "_blank";
+    url.rel = "noopener noreferrer";
+    url.textContent = url.href;
+
+    const clicks = document.createElement("p");
+    clicks.textContent = `${t("clicks")}: ${Number(item.clicks || 0)}`;
+
+    info.append(title, type, url, clicks);
+
+    const actions = document.createElement("div");
+    actions.className = "link-actions";
+
+    const copyButton = document.createElement("button");
+    copyButton.className = "ghost";
+    copyButton.type = "button";
+    copyButton.textContent = t("copy");
+
+    copyButton.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(url.href);
+        copyButton.textContent = t("copied");
+
+        setTimeout(() => {
+          copyButton.textContent = t("copy");
+        }, 1500);
+      } catch {
+        alert(t("copyFailed"));
       }
+    });
 
-      editButton.disabled = true;
+    const editButton = document.createElement("button");
+    editButton.className = "ghost";
+    editButton.type = "button";
+    editButton.textContent = t("edit");
 
-      await apiRequest(
-        `/api/user/links/${encodeURIComponent(item.code)}`,
-        {
-          method: "PATCH",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            destination: parsed.href
-          })
+    editButton.addEventListener("click", async () => {
+      const newDestination = prompt(
+        t("editPrompt"),
+        item.destination || ""
+      );
+
+      if (newDestination === null) return;
+
+      const destination = newDestination.trim();
+
+      try {
+        const parsed = new URL(destination);
+
+        if (!["http:", "https:"].includes(parsed.protocol)) {
+          throw new Error("Invalid URL");
         }
-      );
 
-      alert("Destination সফলভাবে পরিবর্তন হয়েছে।");
-      await loadLinks();
+        editButton.disabled = true;
 
-    } catch (error) {
-      alert(error.message || "লিংক পরিবর্তন করা যায়নি।");
+        await apiRequest(
+          `/api/user/links/${encodeURIComponent(item.code)}`,
+          {
+            method: "PATCH",
+            body: JSON.stringify({ destination })
+          }
+        );
 
-    } finally {
-      editButton.disabled = false;
-    }
+        alert(t("updateSuccess"));
+        await loadLinks();
+
+      } catch (error) {
+        alert(error.message === "Invalid URL"
+          ? "সঠিক HTTP/HTTPS URL দিন।"
+          : error.message
+        );
+      } finally {
+        editButton.disabled = false;
+      }
+    });
+
+    const deleteButton = document.createElement("button");
+    deleteButton.className = "delete";
+    deleteButton.type = "button";
+    deleteButton.textContent = t("delete");
+
+    deleteButton.addEventListener("click", async () => {
+      if (!confirm(t("confirmDelete"))) return;
+
+      deleteButton.disabled = true;
+
+      try {
+        await apiRequest(
+          `/api/user/links/${encodeURIComponent(item.code)}`,
+          { method: "DELETE" }
+        );
+
+        alert(t("deleteSuccess"));
+        await loadLinks();
+
+      } catch (error) {
+        alert(error.message);
+        deleteButton.disabled = false;
+      }
+    });
+
+    actions.append(copyButton, editButton, deleteButton);
+    row.append(info, actions);
+    linksList.appendChild(row);
   });
-
-  const deleteButton = document.createElement("button");
-  deleteButton.className = "delete";
-  deleteButton.type = "button";
-  deleteButton.textContent = "Delete";
-
-  deleteButton.addEventListener("click", async () => {
-    if (!confirm("আপনি কি এই লিংকটি Delete করতে চান?")) {
-      return;
-    }
-
-    deleteButton.disabled = true;
-
-    try {
-      await apiRequest(
-        `/api/user/links/${encodeURIComponent(item.code)}`,
-        { method: "DELETE" }
-      );
-
-      await loadLinks();
-
-    } catch (error) {
-      alert(error.message);
-      deleteButton.disabled = false;
-    }
-  });
-
-  actions.append(copyButton, editButton, deleteButton);
-  row.append(info, actions);
-
-  return row;
 }
 
 async function loadLinks() {
-  linksList.textContent = "লিংক লোড হচ্ছে...";
+  linksList.textContent = t("loading");
 
   try {
     const result = await apiRequest("/api/user/links");
-    const links = Array.isArray(result)
+
+    dashboardLinks = Array.isArray(result)
       ? result
       : result.links || [];
 
-    updateStatistics(links);
-
-    linksList.replaceChildren();
-
-    if (!links.length) {
-      linksList.textContent = "এখনো কোনো লিংক তৈরি করেননি।";
-      return;
-    }
-
-    links.forEach(item => {
-      linksList.appendChild(createLinkElement(item));
-    });
+    updateStatistics(dashboardLinks);
+    renderLinks();
 
   } catch (error) {
     linksList.textContent = error.message;
@@ -251,7 +546,7 @@ async function initializeDashboard() {
       !config.supabaseUrl ||
       !config.supabaseAnonKey
     ) {
-      throw new Error("Supabase configuration পাওয়া যায়নি।");
+      throw new Error(t("configError"));
     }
 
     supabaseClient = window.supabase.createClient(
@@ -259,8 +554,7 @@ async function initializeDashboard() {
       config.supabaseAnonKey
     );
 
-    const { data, error } =
-      await supabaseClient.auth.getSession();
+    const { data, error } = await supabaseClient.auth.getSession();
 
     if (error || !data.session) {
       window.location.href = "/login";
@@ -278,92 +572,91 @@ async function initializeDashboard() {
     document.getElementById("userEmail").textContent =
       currentSession.user.email || "";
 
+    applyLanguage();
     await loadLinks();
 
   } catch (error) {
     showMessage(error.message, true);
-    showTextMessage(error.message, true);
   }
 }
 
-// LOGOUT
+/* LANGUAGE SWITCH */
 
-document.getElementById("logoutButton")
-  .addEventListener("click", async () => {
-    if (!supabaseClient) return;
+document.getElementById("languageButton").addEventListener("click", () => {
+  currentLanguage = currentLanguage === "bn" ? "en" : "bn";
+  applyLanguage();
+});
 
-    const { error } = await supabaseClient.auth.signOut();
+/* LOGOUT */
 
-    if (error) {
-      alert(error.message);
-      return;
-    }
+document.getElementById("logoutButton").addEventListener("click", async () => {
+  if (!supabaseClient) return;
 
-    window.location.href = "/login";
-  });
+  const { error } = await supabaseClient.auth.signOut();
 
-// REFRESH
+  if (error) {
+    alert(error.message);
+    return;
+  }
 
-document.getElementById("refreshButton")
-  .addEventListener("click", loadLinks);
+  window.location.href = "/login";
+});
 
-// IMAGE PREVIEW
+/* REFRESH */
 
-document.getElementById("image")
-  .addEventListener("change", event => {
-    const file = event.target.files[0];
+document.getElementById("refreshButton").addEventListener(
+  "click",
+  loadLinks
+);
 
-    const previewBox =
-      document.getElementById("previewBox");
+/* IMAGE PREVIEW */
 
-    const previewImage =
-      document.getElementById("previewImage");
+document.getElementById("image").addEventListener("change", event => {
+  const file = event.target.files[0];
+  const previewBox = document.getElementById("previewBox");
+  const previewImage = document.getElementById("previewImage");
 
-    if (!file) {
-      previewImage.removeAttribute("src");
-      previewBox.style.display = "none";
-      return;
-    }
+  if (!file) {
+    previewImage.removeAttribute("src");
+    previewBox.style.display = "none";
+    return;
+  }
 
-    if (
-      !["image/jpeg", "image/png", "image/webp"].includes(file.type)
-    ) {
-      alert("শুধু JPG, PNG অথবা WebP ছবি নির্বাচন করুন।");
-      event.target.value = "";
-      previewBox.style.display = "none";
-      return;
-    }
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+    alert(t("invalidImage"));
+    event.target.value = "";
+    previewBox.style.display = "none";
+    return;
+  }
 
-    if (file.size > 5 * 1024 * 1024) {
-      alert("ছবির সাইজ সর্বোচ্চ ৫ MB হতে পারবে।");
-      event.target.value = "";
-      previewBox.style.display = "none";
-      return;
-    }
+  if (file.size > 5 * 1024 * 1024) {
+    alert(t("imageTooLarge"));
+    event.target.value = "";
+    previewBox.style.display = "none";
+    return;
+  }
 
-    previewImage.src = URL.createObjectURL(file);
-    previewBox.style.display = "block";
-  });
+  previewImage.src = URL.createObjectURL(file);
+  previewBox.style.display = "block";
+});
 
-// IMAGE TO LINK
+/* CREATE IMAGE LINK */
 
 createForm.addEventListener("submit", async event => {
   event.preventDefault();
 
   const image = document.getElementById("image").files[0];
   const title = document.getElementById("title").value.trim();
-  const description =
-    document.getElementById("description").value.trim();
-  const destination =
-    document.getElementById("destination").value.trim();
+  const description = document.getElementById("description").value.trim();
+  const destination = document.getElementById("destination").value.trim();
 
   if (!image) {
-    showMessage("একটি ছবি নির্বাচন করুন।", true);
+    showMessage(t("imageRequired"), true);
     return;
   }
 
   createButton.disabled = true;
-  createButton.textContent = "Creating...";
+  createButton.textContent = t("creating");
 
   try {
     const formData = new FormData();
@@ -378,95 +671,72 @@ createForm.addEventListener("submit", async event => {
       body: formData
     });
 
+    showMessage(t("imageSuccess"));
     createForm.reset();
 
-    document.getElementById("previewImage")
-      .removeAttribute("src");
-
+    document.getElementById("previewImage").removeAttribute("src");
     document.getElementById("previewBox").style.display = "none";
 
     await loadLinks();
 
-    showMessage(
-      result.link || result.url
-        ? `লিংক তৈরি হয়েছে: ${result.link || result.url}`
-        : "আপনার Image Link তৈরি হয়েছে!"
-    );
+    const createdLink = result.link || result.url;
+
+    if (createdLink) {
+      showMessage(`${t("imageSuccess")} ${createdLink}`);
+    }
 
   } catch (error) {
     showMessage(error.message, true);
-
   } finally {
     createButton.disabled = false;
-    createButton.textContent = "Create Image Link";
+    createButton.textContent = t("createImage");
   }
 });
 
-// URL ONLY SHORT LINK
+/* CREATE TEXT SHORT LINK */
 
 textCreateForm.addEventListener("submit", async event => {
   event.preventDefault();
 
-  const title =
-    document.getElementById("textTitle").value.trim();
-
-  const description =
-    document.getElementById("textDescription").value.trim();
-
-  const destination =
-    document.getElementById("textDestination").value.trim();
+  const title = document.getElementById("textTitle").value.trim();
+  const description = document.getElementById("textDescription").value.trim();
+  const destination = document.getElementById("textDestination").value.trim();
 
   textCreateButton.disabled = true;
-  textCreateButton.textContent = "Creating...";
+  textCreateButton.textContent = t("creating");
 
   try {
-    const parsed = new URL(destination);
-
-    if (!["http:", "https:"].includes(parsed.protocol)) {
-      throw new Error("শুধু HTTP অথবা HTTPS URL গ্রহণযোগ্য।");
-    }
-
-    const result = await apiRequest(
-      "/api/user/links/short",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          title,
-          description,
-          destination: parsed.href
-        })
-      }
-    );
+    const result = await apiRequest("/api/user/links/short", {
+      method: "POST",
+      body: JSON.stringify({
+        title,
+        description,
+        destination
+      })
+    });
 
     textCreateForm.reset();
 
+    showMessage(t("shortSuccess"), false, textCreateNotice);
     await loadLinks();
 
-    showTextMessage(
-      result.link
-        ? `Short Link তৈরি হয়েছে: ${result.link}`
-        : "আপনার Short Link তৈরি হয়েছে!"
-    );
+    if (result.link || result.url) {
+      showMessage(
+        `${t("shortSuccess")} ${result.link || result.url}`,
+        false,
+        textCreateNotice
+      );
+    }
 
   } catch (error) {
-    showTextMessage(error.message, true);
-
+    showMessage(error.message, true, textCreateNotice);
   } finally {
     textCreateButton.disabled = false;
-    textCreateButton.textContent = "Create Short Link";
+    textCreateButton.textContent = t("createShort");
   }
 });
 
-// LANGUAGE BUTTON
+/* START */
 
-document.getElementById("languageButton")
-  .addEventListener("click", () => {
-    alert("বাংলা ও English ভাষা পরিবর্তনের সুবিধা পরবর্তী ধাপে যুক্ত হবে।");
-  });
-
-// START
-
+applyLanguage();
 initializeDashboard();
