@@ -353,12 +353,21 @@ async function apiRequest(url, options = {}) {
   if (!response.ok) {
     throw new Error(
       result.error || result.message || t("requestFailed")
+    
     );
   }
 
   return result;
 }
-
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
 function updateStatistics(links) {
   const totalLinks = links.length;
 
@@ -378,146 +387,126 @@ function updateStatistics(links) {
   document.getElementById("imageLinks").textContent = imageLinks;
   document.getElementById("shortLinks").textContent = shortLinks;
 }
-
 function renderLinks() {
-  linksList.replaceChildren();
+  const imageLinks = dashboardLinks.filter(
+    item => Boolean(item.imagePath || item.image)
+  );
 
-  if (!dashboardLinks.length) {
+  const textLinks = dashboardLinks.filter(
+    item => !item.imagePath && !item.image
+  );
+
+  if (dashboardLinks.length === 0) {
     linksList.textContent = t("noLinks");
     return;
   }
 
-  dashboardLinks.forEach(item => {
-    const row = document.createElement("div");
-    row.className = "linkrow";
+  let html = "";
 
-    if (item.image) {
-      const image = document.createElement("img");
-      image.src = item.image;
-      image.alt = item.title || "";
-      row.appendChild(image);
-    }
+  // URL SHORTENER TABLE
+  if (textLinks.length > 0) {
+    html += `
+      <div class="link-table-wrap">
+        <table class="link-table">
+          <thead>
+            <tr>
+              <th>Original URL</th>
+              <th>MAJ World Short Link</th>
+              <th>All Clicks</th>
+              <th>Unique Visitors</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${textLinks.map(item => `
+              <tr>
+                <td class="original-url">
+                  <a href="${escapeHtml(item.destination)}"
+                     target="_blank"
+                     rel="noopener noreferrer">
+                    ${escapeHtml(item.destination)}
+                  </a>
+                </td>
 
-    const info = document.createElement("div");
-    info.className = "linkinfo";
+                <td class="short-url">
+                  <a href="${escapeHtml(item.shortUrl)}"
+                     target="_blank">
+                    ${escapeHtml(item.shortUrl)}
+                  </a>
+                </td>
 
-    const title = document.createElement("strong");
-    title.textContent = escapeText(item.title || t("untitled"));
+                <td>${Number(item.clicks || 0)}</td>
+                <td>${Number(item.uniqueVisitors || 0)}</td>
 
-    const type = document.createElement("span");
-    type.className = "link-type";
+                <td class="link-actions">
+                  <button type="button"
+                    onclick="copyLink('${item.code}')"
+                    title="${t("copy")}">📋</button>
 
-    const hasImage = Boolean(item.imagePath || item.image);
-    type.textContent = hasImage ? t("imageType") : t("textType");
+                  <button type="button"
+                    onclick="editLink('${item.code}')"
+                    title="${t("edit")}">✏️</button>
 
-    const url = document.createElement("a");
-    url.href = `${window.location.origin}/${encodeURIComponent(item.code)}`;
-    url.target = "_blank";
-    url.rel = "noopener noreferrer";
-    url.textContent = url.href;
+                  <button type="button"
+                    onclick="toggleLink('${item.code}')"
+                    title="${item.isDisabled ? "Enable" : "Disable"}">
+                    ${item.isDisabled ? "▶️" : "⏸️"}
+                  </button>
 
-    const clicks = document.createElement("p");
-    clicks.textContent = `${t("clicks")}: ${Number(item.clicks || 0)}`;
+                  <button type="button"
+                    onclick="deleteLink('${item.code}')"
+                    title="${t("delete")}">🗑️</button>
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
 
-    info.append(title, type, url, clicks);
+  // IMAGE TO LINK - SEPARATE OLD STYLE
+  if (imageLinks.length > 0) {
+    html += `
+      <div class="image-link-list">
+        ${imageLinks.map(item => `
+          <div class="linkrow">
+            ${item.image ? `
+              <img src="${escapeHtml(item.image)}"
+                   alt=""
+                   class="link-thumb">
+            ` : ""}
 
-    const actions = document.createElement("div");
-    actions.className = "link-actions";
+            <div class="linkrow-content">
+              <strong>${escapeHtml(item.title || t("untitled"))}</strong>
+              <p>${escapeHtml(item.description || "")}</p>
+              <small>${t("clicks")}: ${Number(item.clicks || 0)}</small>
+              <p>
+                <a href="${escapeHtml(item.shortUrl)}" target="_blank">
+                  ${escapeHtml(item.shortUrl)}
+                </a>
+              </p>
+            </div>
 
-    const copyButton = document.createElement("button");
-    copyButton.className = "ghost";
-    copyButton.type = "button";
-    copyButton.textContent = t("copy");
+            <div class="link-actions">
+              <button type="button"
+                onclick="copyLink('${item.code}')">
+                ${t("copy")}
+              </button>
 
-    copyButton.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(url.href);
-        copyButton.textContent = t("copied");
+              <button type="button"
+                onclick="deleteLink('${item.code}')">
+                ${t("delete")}
+              </button>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    `;
+  }
 
-        setTimeout(() => {
-          copyButton.textContent = t("copy");
-        }, 1500);
-      } catch {
-        alert(t("copyFailed"));
-      }
-    });
-
-    const editButton = document.createElement("button");
-    editButton.className = "ghost";
-    editButton.type = "button";
-    editButton.textContent = t("edit");
-
-    editButton.addEventListener("click", async () => {
-      const newDestination = prompt(
-        t("editPrompt"),
-        item.destination || ""
-      );
-
-      if (newDestination === null) return;
-
-      const destination = newDestination.trim();
-
-      try {
-        const parsed = new URL(destination);
-
-        if (!["http:", "https:"].includes(parsed.protocol)) {
-          throw new Error("Invalid URL");
-        }
-
-        editButton.disabled = true;
-
-        await apiRequest(
-          `/api/user/links/${encodeURIComponent(item.code)}`,
-          {
-            method: "PATCH",
-            body: JSON.stringify({ destination })
-          }
-        );
-
-        alert(t("updateSuccess"));
-        await loadLinks();
-
-      } catch (error) {
-        alert(error.message === "Invalid URL"
-          ? "সঠিক HTTP/HTTPS URL দিন।"
-          : error.message
-        );
-      } finally {
-        editButton.disabled = false;
-      }
-    });
-
-    const deleteButton = document.createElement("button");
-    deleteButton.className = "delete";
-    deleteButton.type = "button";
-    deleteButton.textContent = t("delete");
-
-    deleteButton.addEventListener("click", async () => {
-      if (!confirm(t("confirmDelete"))) return;
-
-      deleteButton.disabled = true;
-
-      try {
-        await apiRequest(
-          `/api/user/links/${encodeURIComponent(item.code)}`,
-          { method: "DELETE" }
-        );
-
-        alert(t("deleteSuccess"));
-        await loadLinks();
-
-      } catch (error) {
-        alert(error.message);
-        deleteButton.disabled = false;
-      }
-    });
-
-    actions.append(copyButton, editButton, deleteButton);
-    row.append(info, actions);
-    linksList.appendChild(row);
-  });
+  linksList.innerHTML = html;
 }
-
 async function loadLinks() {
   linksList.textContent = t("loading");
 
