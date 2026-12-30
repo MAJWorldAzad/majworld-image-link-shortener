@@ -67,6 +67,13 @@ const translations = {
     footer: "© 2026 MAJ World. সর্বস্বত্ব সংরক্ষিত।",
     loading: "লিংক লোড হচ্ছে...",
     noLinks: "এখনো কোনো লিংক তৈরি করেননি।",
+    originalUrl: "মূল URL",
+shortLink: "MAJ World শর্ট লিংক",
+allClicks: "মোট ক্লিক",
+uniqueVisitors: "ইউনিক ভিজিটর",
+actions: "অ্যাকশন",
+enable: "চালু করুন",
+disable: "বন্ধ করুন",
     copy: "কপি",
     copied: "কপি হয়েছে!",
     edit: "এডিট",
@@ -149,6 +156,13 @@ const translations = {
     footer: "© 2026 MAJ World. All Rights Reserved.",
     loading: "Loading links...",
     noLinks: "You have not created any links yet.",
+    originalUrl: "Original URL",
+shortLink: "MAJ World Short Link",
+allClicks: "All Clicks",
+uniqueVisitors: "Unique Visitors",
+actions: "Actions",
+enable: "Enable",
+disable: "Disable",
     copy: "Copy",
     copied: "Copied!",
     edit: "Edit",
@@ -397,11 +411,11 @@ function renderLinks() {
     item => !item.imagePath && !item.image
   );
 
-  // Short URL তৈরি
-  textLinks.forEach(item => {
-    item.shortUrl =
-      `https://majworld.onrender.com/${encodeURIComponent(item.code)}`;
-  });
+  // সব ধরনের লিংকের Short URL তৈরি
+dashboardLinks.forEach(item => {
+  item.shortUrl =
+    `${window.location.origin}/${encodeURIComponent(item.code)}`;
+});
 
   if (dashboardLinks.length === 0) {
     linksList.textContent = t("noLinks");
@@ -417,11 +431,11 @@ function renderLinks() {
         <table class="link-table">
           <thead>
             <tr>
-              <th>Original URL</th>
-              <th>MAJ World Short Link</th>
-              <th>All Clicks</th>
-              <th>Unique Visitors</th>
-              <th>Actions</th>
+              <th>${t("originalUrl")}</th>
+<th>${t("shortLink")}</th>
+<th>${t("allClicks")}</th>
+<th>${t("uniqueVisitors")}</th>
+<th>${t("actions")}</th>
             </tr>
           </thead>
           <tbody>
@@ -456,7 +470,7 @@ function renderLinks() {
 
                   <button type="button"
                     onclick="toggleLink('${item.code}')"
-                    title="${item.isDisabled ? "Enable" : "Disable"}">
+                    title="${item.isDisabled ? t("enable") : t("disable")}">
                     ${item.isDisabled ? "▶️" : "⏸️"}
                   </button>
 
@@ -735,7 +749,7 @@ async function copyLink(code) {
   const item = dashboardLinks.find(link => link.code === code);
   if (!item) return;
 
-  const url = `https://majworld.onrender.com/${encodeURIComponent(code)}`;
+  const url = `${window.location.origin}/${encodeURIComponent(code)}`;
 
   try {
     await navigator.clipboard.writeText(url);
