@@ -905,7 +905,68 @@ app.post(
     }
   }
 );
+// ======================================
+// USER: EDIT LINK DESTINATION
+// ======================================
 
+app.patch(
+  "/api/user/links/:code",
+  requireUser,
+  async (req, res) => {
+    try {
+      const destination = String(
+        req.body.destination || ""
+      ).trim();
+
+      let parsed;
+
+      try {
+        parsed = new URL(destination);
+      } catch {
+        return res.status(400).json({
+          error: "সঠিক Destination URL দিন।"
+        });
+      }
+
+      if (!["http:", "https:"].includes(parsed.protocol)) {
+        return res.status(400).json({
+          error: "শুধু HTTP/HTTPS লিংক গ্রহণযোগ্য।"
+        });
+      }
+
+      const { data, error } = await supabase
+        .from("links")
+        .update({
+          destination: parsed.href
+        })
+        .eq("code", req.params.code)
+        .eq("user_id", req.user.id)
+        .select("*")
+        .maybeSingle();
+
+      if (error) throw error;
+
+      if (!data) {
+        return res.status(404).json({
+          error: "লিংক পাওয়া যায়নি অথবা এটি তোমার লিংক নয়।"
+        });
+      }
+
+      res.json({
+        ok: true,
+        message: "Destination সফলভাবে পরিবর্তন হয়েছে।",
+        item: formatItem(data)
+      });
+
+    } catch (err) {
+      console.error("User edit link error:", err);
+
+      res.status(500).json({
+        error: "লিংক পরিবর্তন করা যায়নি।"
+      });
+    }
+  }
+);
 // ======================================
 // USER: DELETE OWN LINK
 // ======================================
