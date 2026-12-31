@@ -748,32 +748,20 @@ textCreateForm.addEventListener("submit", async event => {
     textCreateButton.textContent = t("createShort");
   }
 });
+
 // ======================================
 // OPEN INDIVIDUAL LINK ANALYTICS
 // ======================================
 
-async function openLinkAnalytics(code) {
-  try {
-    const report = await apiRequest(
-      `/api/user/links/${encodeURIComponent(code)}/analytics`
-    );
+function openLinkAnalytics(code) {
+  if (!code) return;
 
-    console.log("Individual Link Analytics:", report);
-
-    alert(
-      `Analytics Report\n\n` +
-      `Total Clicks: ${report.summary.totalClicks}\n` +
-      `Human Clicks: ${report.summary.humanClicks}\n` +
-      `Bot Clicks: ${report.summary.botClicks}\n` +
-      `Unique Visitors: ${report.summary.uniqueVisitors}\n` +
-      `New Visitors: ${report.summary.newVisitors}\n` +
-      `Returning Visitors: ${report.summary.returningVisitors}`
-    );
-
-  } catch (error) {
-    alert(error.message);
-  }
+  window.location.href =
+    `/link-analytics.html?code=${encodeURIComponent(code)}`;
 }
+
+
+  
 async function copyLink(code) {
   const item = dashboardLinks.find(link => link.code === code);
   if (!item) return;
