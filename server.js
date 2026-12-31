@@ -1161,6 +1161,10 @@ app.get("/preview/:code.jpg", async (req, res) => {
 // SHORT LINK ROUTE
 // ======================================
 
+// ======================================
+// SHORT LINK ROUTE
+// ======================================
+
 app.get("/:code", async (req, res, next) => {
   if ([
     "admin",
@@ -1184,15 +1188,16 @@ app.get("/:code", async (req, res, next) => {
         path.join(ROOT, "public", "404.html")
       );
     }
-if (item.isDisabled) {
-  return res.status(410).send(
-    "এই লিংকটি বর্তমানে বন্ধ রয়েছে।"
-  );
-}
-    const ua = req.get("user-agent") || "";
 
-    const isCrawler =
-      /facebookexternalhit|Facebot|Twitterbot|WhatsApp|TelegramBot|LinkedInBot|Slackbot|Discordbot|Googlebot/i.test(ua);
+    if (item.isDisabled) {
+      return res.status(410).send(
+        "এই লিংকটি বর্তমানে বন্ধ রয়েছে।"
+      );
+    }
+
+    // Request information
+    const ua = req.get("user-agent") || "";
+    const botName = detectBot(ua);
 
     const pageUrl = absoluteUrl(
       req,
@@ -1204,12 +1209,32 @@ if (item.isDisabled) {
       `/preview/${item.code}.jpg`
     );
 
-    // Social crawler preview.
-   if (isCrawler) {
-  const hasImage = Boolean(item.imagePath);
+    // ======================================
+    // BOT TRAFFIC TRACKING
+    // ======================================
 
-  const imageMeta = hasImage
-    ? `
+    if (botName) {
+
+      const { error: botError } = await supabase
+        .from("link_bot_events")
+        .insert({
+          code: item.code,
+          bot_name: botName,
+          user_agent: ua,
+          referrer: detectReferrer(req)
+        });
+
+      if (botError) {
+        console.error("Bot tracking error:", botError);
+      }
+
+      // Social preview bots
+      if (isPreviewBot(ua)) {
+
+        const hasImage = Boolean(item.imagePath);
+
+        const imageMeta = hasImage
+          ? `
 <meta property="og:image" content="${esc(imageUrl)}">
 <meta property="og:image:secure_url" content="${esc(imageUrl)}">
 <meta property="og:image:type" content="image/jpeg">
@@ -1219,11 +1244,11 @@ if (item.isDisabled) {
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="${esc(imageUrl)}">
 `
-    : `
+          : `
 <meta name="twitter:card" content="summary">
 `;
 
-  return res.type("html").send(`<!doctype html>
+        return res.type("html").send(`<!doctype html>
 <html lang="bn">
 <head>
 <meta charset="utf-8">
@@ -1244,10 +1269,25 @@ ${imageMeta}
 ${hasImage ? `<img src="${esc(imageUrl)}" alt="${esc(item.title)}">` : ""}
 </body>
 </html>`);
-}
+      }
 
+      // Other bots do not count as human clicks
+      return res.redirect(302, item.destination);
+    }
 
-    // Count all clicks
+    // ======================================
+    // HUMAN TRAFFIC TRACKING
+    // ======================================
+
+    const device = detectDevice(ua);
+    const browser = detectBrowser(ua);
+    const operatingSystem = detectOS(ua);
+    const language = detectLanguage(
+      req.get("accept-language") || ""
+    );
+    const referrer = detectReferrer(req);
+
+    // Count human clicks
     const { error: clickError } = await supabase.rpc(
       "increment_link_click",
       { p_code: item.code }
@@ -1260,6 +1300,7 @@ ${hasImage ? `<img src="${esc(imageUrl)}" alt="${esc(item.title)}">` : ""}
     // Get or create anonymous visitor ID
     const cookieName = "majworld_vid";
     const cookieHeader = req.get("cookie") || "";
+
     const visitorCookie = cookieHeader.match(
       /(?:^|;\s*)majworld_vid=([a-f0-9]{64})(?:;|$)/
     );
@@ -1281,26 +1322,32 @@ ${hasImage ? `<img src="${esc(imageUrl)}" alt="${esc(item.title)}">` : ""}
       );
     }
 
-    // Hash visitor ID before storing it
+    // Hash visitor ID before storing
     const visitorHash = crypto
       .createHmac("sha256", SESSION_SECRET)
       .update(visitorId)
       .digest("hex");
 
-    // Save click event for unique visitor analytics
+    // Save human click analytics
     const { error: visitorError } = await supabase
       .from("link_click_events")
       .insert({
         code: item.code,
-        visitor_hash: visitorHash
+        visitor_hash: visitorHash,
+        user_agent: ua,
+        accept_language: language,
+        device_type: device,
+        browser: browser,
+        operating_system: operatingSystem,
+        referrer: referrer
       });
 
     if (visitorError) {
       console.error("Visitor tracking error:", visitorError);
     }
 
+    // Redirect visitor
     res.redirect(302, item.destination);
-
 
   } catch (err) {
     console.error("Short link error:", err);
@@ -1310,7 +1357,6 @@ ${hasImage ? `<img src="${esc(imageUrl)}" alt="${esc(item.title)}">` : ""}
     );
   }
 });
-
 // ======================================
 // ERROR HANDLER
 // ======================================
