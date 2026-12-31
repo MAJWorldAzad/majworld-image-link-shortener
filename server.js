@@ -906,7 +906,223 @@ app.get(
     }
   }
 );
+// ======================================
+// USER: INDIVIDUAL LINK ANALYTICS API
+// ======================================
 
+app.get(
+  "/api/user/links/:code/analytics",
+  requireUser,
+  async (req, res) => {
+    try {
+      const code = req.params.code;
+
+      // প্রথমে নিশ্চিত হবে লিংকটি এই ইউজারের
+      // এবং এটি URL-only Link Shortener-এর লিংক।
+      const { data: link, error: linkError } = await supabase
+        .from("links")
+        .select("code,title,destination,clicks,created_at")
+        .eq("code", code)
+        .eq("user_id", req.user.id)
+        .is("image_path", null)
+        .maybeSingle();
+
+      if (linkError) throw linkError;
+
+      if (!link) {
+        return res.status(404).json({
+          error: "লিংকটি পাওয়া যায়নি।"
+        });
+      }
+
+      // সব Human Click Event লোড করা
+      const humanEvents = [];
+      let humanStart = 0;
+
+      while (true) {
+        const { data, error } = await supabase
+          .from("link_click_events")
+          .select(
+            "visitor_hash,clicked_at,device_type,browser,operating_system,accept_language,referrer,country_code,region,city"
+          )
+          .eq("code", code)
+          .order("clicked_at", { ascending: false })
+          .range(humanStart, humanStart + 999);
+
+        if (error) throw error;
+
+        humanEvents.push(...(data || []));
+
+        if (!data || data.length < 1000) break;
+
+        humanStart += 1000;
+      }
+
+      // সব Bot Event লোড করা
+      const botEvents = [];
+      let botStart = 0;
+
+      while (true) {
+        const { data, error } = await supabase
+          .from("link_bot_events")
+          .select("bot_name,clicked_at,referrer,country_code")
+          .eq("code", code)
+          .order("clicked_at", { ascending: false })
+          .range(botStart, botStart + 999);
+
+        if (error) throw error;
+
+        botEvents.push(...(data || []));
+
+        if (!data || data.length < 1000) break;
+
+        botStart += 1000;
+      }
+
+      // Breakdown তৈরি করার Helper
+      function makeBreakdown(items, getValue) {
+        const counts = {};
+
+        for (const item of items) {
+          const value = getValue(item) || "Unknown";
+          counts[value] = (counts[value] || 0) + 1;
+        }
+
+        return Object.entries(counts)
+          .map(([name, count]) => ({
+            name,
+            count
+          }))
+          .sort((a, b) => b.count - a.count);
+      }
+
+      // Unique এবং Returning Visitor গণনা
+      const visitorCounts = new Map();
+
+      for (const event of humanEvents) {
+        if (!event.visitor_hash) continue;
+
+        visitorCounts.set(
+          event.visitor_hash,
+          (visitorCounts.get(event.visitor_hash) || 0) + 1
+        );
+      }
+
+      const uniqueVisitors = visitorCounts.size;
+
+      const returningVisitors = [...visitorCounts.values()]
+        .filter(count => count > 1).length;
+
+      const newVisitors = uniqueVisitors - returningVisitors;
+
+      // Daily Click Report
+      const dailyCounts = {};
+
+      for (const event of humanEvents) {
+        if (!event.clicked_at) continue;
+
+        const day = new Date(event.clicked_at)
+          .toISOString()
+          .slice(0, 10);
+
+        dailyCounts[day] = (dailyCounts[day] || 0) + 1;
+      }
+
+      const daily = Object.entries(dailyCounts)
+        .map(([date, clicks]) => ({
+          date,
+          clicks
+        }))
+        .sort((a, b) => a.date.localeCompare(b.date));
+
+      const humanClicks = Number(link.clicks || 0);
+      const botClicks = botEvents.length;
+
+      res.json({
+        link: {
+          code: link.code,
+          title: link.title,
+          destination: link.destination,
+          createdAt: link.created_at
+        },
+
+        summary: {
+          totalClicks: humanClicks + botClicks,
+          humanClicks,
+          botClicks,
+          uniqueVisitors,
+          newVisitors,
+          returningVisitors
+        },
+
+        humanAnalytics: {
+          daily,
+
+          devices: makeBreakdown(
+            humanEvents,
+            item => item.device_type
+          ),
+
+          browsers: makeBreakdown(
+            humanEvents,
+            item => item.browser
+          ),
+
+          operatingSystems: makeBreakdown(
+            humanEvents,
+            item => item.operating_system
+          ),
+
+          languages: makeBreakdown(
+            humanEvents,
+            item => item.accept_language
+          ),
+
+          referrers: makeBreakdown(
+            humanEvents,
+            item => item.referrer
+          ),
+
+          countries: makeBreakdown(
+            humanEvents,
+            item => item.country_code
+          ),
+
+          regions: makeBreakdown(
+            humanEvents,
+            item => item.region
+          ),
+
+          cities: makeBreakdown(
+            humanEvents,
+            item => item.city
+          )
+        },
+
+        botAnalytics: {
+          total: botClicks,
+
+          types: makeBreakdown(
+            botEvents,
+            item => item.bot_name
+          ),
+
+          referrers: makeBreakdown(
+            botEvents,
+            item => item.referrer
+          )
+        }
+      });
+
+    } catch (err) {
+      console.error("Individual link analytics error:", err);
+
+      res.status(500).json({
+        error: "Analytics রিপোর্ট লোড করা যায়নি।"
+      });
+    }
+  }
+);
 // ======================================
 // USER: EDIT LINK DESTINATION
 // ======================================
