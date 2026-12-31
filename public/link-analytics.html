@@ -66,6 +66,11 @@
       border-color: #635bff;
     }
 
+    .individual-button:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
+
     .individual-status {
       padding: 15px;
       background: white;
@@ -263,8 +268,16 @@
       </div>
 
       <div class="individual-actions">
-        <a href="/analytics.html" class="individual-button">← Main Analytics</a>
-        <a href="/dashboard" class="individual-button">Dashboard</a>
+        <button id="languageButton" class="individual-button">English</button>
+
+        <a href="/analytics.html" class="individual-button" data-i18n="mainAnalytics">
+          ← Main Analytics
+        </a>
+
+        <a href="/dashboard" class="individual-button" data-i18n="dashboard">
+          Dashboard
+        </a>
+
         <button id="refreshButton" class="individual-button primary">
           ↻ Refresh
         </button>
@@ -276,53 +289,55 @@
     </div>
 
     <section class="individual-panel" style="margin-bottom:20px">
-      <h3>Destination URL</h3>
+      <h3 data-i18n="destinationTitle">Destination URL</h3>
       <div id="destination" class="destination-box">Loading...</div>
     </section>
 
     <section class="individual-stats">
+
       <article class="individual-card">
-        <small>Total Human Clicks</small>
+        <small data-i18n="humanClicks">Total Human Clicks</small>
         <h2 id="humanClicks">—</h2>
       </article>
 
       <article class="individual-card">
-        <small>Unique Visitors</small>
+        <small data-i18n="uniqueVisitors">Unique Visitors</small>
         <h2 id="uniqueVisitors">—</h2>
       </article>
 
       <article class="individual-card">
-        <small>Bot / Preview Clicks</small>
+        <small data-i18n="botClicks">Bot / Preview Clicks</small>
         <h2 id="botClicks">—</h2>
       </article>
 
       <article class="individual-card">
-        <small>New Visitors</small>
+        <small data-i18n="newVisitors">New Visitors</small>
         <h2 id="newVisitors">—</h2>
       </article>
 
       <article class="individual-card">
-        <small>Returning Visitors</small>
+        <small data-i18n="returningVisitors">Returning Visitors</small>
         <h2 id="returningVisitors">—</h2>
       </article>
 
       <article class="individual-card">
-        <small>Total Recorded Events</small>
+        <small data-i18n="totalEvents">Total Recorded Events</small>
         <h2 id="totalClicks">—</h2>
       </article>
+
     </section>
 
     <section class="individual-grid">
 
       <article class="individual-panel">
-        <h3>Daily Click Performance</h3>
-        <p>প্রতিদিনের Human Click</p>
+        <h3 data-i18n="dailyTitle">Daily Click Performance</h3>
+        <p data-i18n="dailyDescription">প্রতিদিনের Human Click</p>
         <div id="dailyChart" class="individual-bars"></div>
       </article>
 
       <article class="individual-panel">
-        <h3>Device Analytics</h3>
-        <p>Visitor কোন Device ব্যবহার করেছে</p>
+        <h3 data-i18n="deviceTitle">Device Analytics</h3>
+        <p data-i18n="deviceDescription">Visitor কোন Device ব্যবহার করেছে</p>
         <div id="deviceChart" class="individual-bars"></div>
       </article>
 
@@ -331,14 +346,14 @@
     <section class="individual-grid">
 
       <article class="individual-panel">
-        <h3>Browser Analytics</h3>
-        <p>Browser অনুযায়ী Visitor</p>
+        <h3 data-i18n="browserTitle">Browser Analytics</h3>
+        <p data-i18n="browserDescription">Browser অনুযায়ী Visitor</p>
         <div id="browserChart" class="individual-bars"></div>
       </article>
 
       <article class="individual-panel">
-        <h3>Operating System</h3>
-        <p>Operating System অনুযায়ী Visitor</p>
+        <h3 data-i18n="osTitle">Operating System</h3>
+        <p data-i18n="osDescription">Operating System অনুযায়ী Visitor</p>
         <div id="osChart" class="individual-bars"></div>
       </article>
 
@@ -347,14 +362,14 @@
     <section class="individual-grid">
 
       <article class="individual-panel">
-        <h3>Traffic Sources</h3>
-        <p>কোন Website বা Source থেকে এসেছে</p>
+        <h3 data-i18n="trafficTitle">Traffic Sources</h3>
+        <p data-i18n="trafficDescription">কোন Website বা Source থেকে এসেছে</p>
         <div id="referrerChart" class="individual-bars"></div>
       </article>
 
       <article class="individual-panel">
-        <h3>Language Analytics</h3>
-        <p>Browser Language</p>
+        <h3 data-i18n="languageTitle">Language Analytics</h3>
+        <p data-i18n="languageDescription">Browser Language</p>
         <div id="languageChart" class="individual-bars"></div>
       </article>
 
@@ -363,16 +378,16 @@
     <section class="individual-grid">
 
       <article class="individual-panel">
-        <h3>Bot Analytics</h3>
-        <p>চিহ্নিত Preview Bot-এর হিসাব</p>
+        <h3 data-i18n="botTitle">Bot Analytics</h3>
+        <p data-i18n="botDescription">চিহ্নিত Preview Bot-এর হিসাব</p>
         <div id="botChart" class="individual-bars"></div>
       </article>
 
       <article class="individual-panel">
-        <h3>Location Analytics</h3>
-        <p>Country, Region ও City</p>
+        <h3 data-i18n="locationTitle">Location Analytics</h3>
+        <p data-i18n="locationDescription">Country, Region ও City</p>
         <div id="locationChart" class="individual-bars">
-          <div class="individual-empty">
+          <div class="individual-empty" data-i18n="geoipRequired">
             Location রিপোর্ট চালু করতে GeoIP ব্যবস্থা প্রয়োজন।
           </div>
         </div>
@@ -381,20 +396,21 @@
     </section>
 
     <section class="individual-panel">
-      <h3>Link Information</h3>
+      <h3 data-i18n="linkInformation">Link Information</h3>
+
       <div class="individual-table-wrap">
         <table class="individual-table">
           <tbody>
             <tr>
-              <th>Link Title</th>
+              <th data-i18n="linkTitleLabel">Link Title</th>
               <td id="infoTitle">—</td>
             </tr>
             <tr>
-              <th>Short Code</th>
+              <th data-i18n="shortCode">Short Code</th>
               <td id="infoCode">—</td>
             </tr>
             <tr>
-              <th>Created At</th>
+              <th data-i18n="createdAt">Created At</th>
               <td id="createdAt">—</td>
             </tr>
           </tbody>
@@ -415,10 +431,136 @@
 let supabaseClient;
 let currentSession;
 
+let currentLanguage =
+  localStorage.getItem("majworld_language") || "bn";
+
 const $ = id => document.getElementById(id);
 
 const params = new URLSearchParams(window.location.search);
 const code = params.get("code");
+
+const translations = {
+  bn: {
+    pageTitle: "MAJ World - লিংক অ্যানালিটিক্স",
+    mainAnalytics: "← মূল অ্যানালিটিক্স",
+    dashboard: "ড্যাশবোর্ড",
+    refresh: "↻ রিফ্রেশ",
+    loading: "রিপোর্ট লোড হচ্ছে...",
+    loadingReport: "এই Short Link-এর Analytics সংগ্রহ করা হচ্ছে...",
+    reportSuccess: "এই Short Link-এর Analytics সফলভাবে আপডেট হয়েছে।",
+    destinationTitle: "গন্তব্য URL",
+    humanClicks: "মোট Human Clicks",
+    uniqueVisitors: "ইউনিক ভিজিটর",
+    botClicks: "Bot / Preview Clicks",
+    newVisitors: "নতুন ভিজিটর",
+    returningVisitors: "ফিরে আসা ভিজিটর",
+    totalEvents: "মোট রেকর্ড করা ইভেন্ট",
+    dailyTitle: "দৈনিক ক্লিক পারফরম্যান্স",
+    dailyDescription: "প্রতিদিনের Human Click",
+    deviceTitle: "ডিভাইস অ্যানালিটিক্স",
+    deviceDescription: "Visitor কোন Device ব্যবহার করেছে",
+    browserTitle: "ব্রাউজার অ্যানালিটিক্স",
+    browserDescription: "Browser অনুযায়ী Visitor",
+    osTitle: "অপারেটিং সিস্টেম",
+    osDescription: "Operating System অনুযায়ী Visitor",
+    trafficTitle: "ট্রাফিক সোর্স",
+    trafficDescription: "কোন Website বা Source থেকে এসেছে",
+    languageTitle: "ভাষা অ্যানালিটিক্স",
+    languageDescription: "Browser Language",
+    botTitle: "বট অ্যানালিটিক্স",
+    botDescription: "চিহ্নিত Preview Bot-এর হিসাব",
+    locationTitle: "অবস্থান অ্যানালিটিক্স",
+    locationDescription: "Country, Region ও City",
+    geoipRequired: "Location রিপোর্ট চালু করতে GeoIP ব্যবস্থা প্রয়োজন।",
+    linkInformation: "লিংকের তথ্য",
+    linkTitleLabel: "লিংকের নাম",
+    shortCode: "শর্ট কোড",
+    createdAt: "তৈরির সময়",
+    noData: "এখনো কোনো ডেটা নেই।",
+    unknown: "অজানা",
+    locationEmpty: "Location তথ্য এখনো পাওয়া যায়নি।",
+    missingCode: "Short Link Code পাওয়া যায়নি।",
+    configError: "Supabase configuration পাওয়া যায়নি।",
+    sessionError: "Login session পাওয়া যায়নি।",
+    apiError: "Analytics API Error",
+    loadError: "Analytics লোড করা যায়নি।",
+    languageButton: "English"
+  },
+
+  en: {
+    pageTitle: "MAJ World - Link Analytics",
+    mainAnalytics: "← Main Analytics",
+    dashboard: "Dashboard",
+    refresh: "↻ Refresh",
+    loading: "Loading report...",
+    loadingReport: "Collecting Analytics for this Short Link...",
+    reportSuccess: "Analytics for this Short Link updated successfully.",
+    destinationTitle: "Destination URL",
+    humanClicks: "Total Human Clicks",
+    uniqueVisitors: "Unique Visitors",
+    botClicks: "Bot / Preview Clicks",
+    newVisitors: "New Visitors",
+    returningVisitors: "Returning Visitors",
+    totalEvents: "Total Recorded Events",
+    dailyTitle: "Daily Click Performance",
+    dailyDescription: "Human Clicks per day",
+    deviceTitle: "Device Analytics",
+    deviceDescription: "Devices used by visitors",
+    browserTitle: "Browser Analytics",
+    browserDescription: "Visitors by browser",
+    osTitle: "Operating System",
+    osDescription: "Visitors by operating system",
+    trafficTitle: "Traffic Sources",
+    trafficDescription: "Websites or sources visitors came from",
+    languageTitle: "Language Analytics",
+    languageDescription: "Browser Language",
+    botTitle: "Bot Analytics",
+    botDescription: "Detected Preview Bot activity",
+    locationTitle: "Location Analytics",
+    locationDescription: "Country, Region and City",
+    geoipRequired: "GeoIP is required to enable location reports.",
+    linkInformation: "Link Information",
+    linkTitleLabel: "Link Title",
+    shortCode: "Short Code",
+    createdAt: "Created At",
+    noData: "No data available yet.",
+    unknown: "Unknown",
+    locationEmpty: "Location information is not available yet.",
+    missingCode: "Short Link Code was not found.",
+    configError: "Supabase configuration not found.",
+    sessionError: "Login session not found.",
+    apiError: "Analytics API Error",
+    loadError: "Could not load Analytics.",
+    languageButton: "বাংলা"
+  }
+};
+
+function t(key) {
+  return translations[currentLanguage][key] || key;
+}
+
+function applyLanguage() {
+  document.documentElement.lang = currentLanguage;
+
+  document.title = t("pageTitle");
+
+  document.querySelectorAll("[data-i18n]").forEach(element => {
+    const key = element.dataset.i18n;
+
+    if (translations[currentLanguage][key]) {
+      element.textContent = t(key);
+    }
+  });
+
+  $("languageButton").textContent = t("languageButton");
+  $("refreshButton").textContent = t("refresh");
+
+  if ($("status")) {
+    showStatus(t("loading"));
+  }
+
+  localStorage.setItem("majworld_language", currentLanguage);
+}
 
 function safeText(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -442,19 +584,19 @@ function setNumber(id, value) {
 async function initialize() {
   try {
     if (!code) {
-      throw new Error("Short Link Code পাওয়া যায়নি।");
+      throw new Error(t("missingCode"));
     }
 
     const configResponse = await fetch("/api/config");
 
     if (!configResponse.ok) {
-      throw new Error("Supabase configuration পাওয়া যায়নি।");
+      throw new Error(t("configError"));
     }
 
     const config = await configResponse.json();
 
     if (!config.supabaseUrl || !config.supabaseAnonKey) {
-      throw new Error("Supabase configuration অসম্পূর্ণ।");
+      throw new Error(t("configError"));
     }
 
     supabaseClient = window.supabase.createClient(
@@ -473,11 +615,16 @@ async function initialize() {
       return;
     }
 
+    if (!currentSession.user.email_confirmed_at) {
+      window.location.href = "/login";
+      return;
+    }
+
     await loadReport();
 
   } catch (error) {
     console.error(error);
-    showStatus(error.message || "Analytics লোড করা যায়নি।", true);
+    showStatus(error.message || t("loadError"), true);
   }
 }
 
@@ -490,25 +637,25 @@ async function apiRequest(url) {
 
   if (!currentSession) {
     window.location.href = "/login";
-    throw new Error("Login session পাওয়া যায়নি।");
+    throw new Error(t("sessionError"));
   }
 
   const response = await fetch(url, {
     headers: {
-      "Authorization": `Bearer ${currentSession.access_token}`
+      Authorization: `Bearer ${currentSession.access_token}`
     }
   });
 
-  const result = await response.json();
+  const result = await response.json().catch(() => ({}));
 
   if (!response.ok) {
-    throw new Error(result.error || "Analytics API Error");
+    throw new Error(result.error || t("apiError"));
   }
 
   return result;
 }
 
-function renderBars(id, data, emptyText = "এখনো কোনো ডেটা নেই।") {
+function renderBars(id, data, emptyText = t("noData")) {
   const container = $(id);
 
   if (!Array.isArray(data) || !data.length) {
@@ -518,7 +665,12 @@ function renderBars(id, data, emptyText = "এখনো কোনো ডেট�
   }
 
   const rows = data.map(item => ({
-    label: String(item.name ?? item.label ?? item.date ?? "Unknown"),
+    label: String(
+      item.name ??
+      item.label ??
+      item.date ??
+      t("unknown")
+    ),
     count: Number(item.count ?? item.clicks ?? 0)
   })).filter(item => item.count > 0);
 
@@ -550,24 +702,24 @@ function renderBars(id, data, emptyText = "এখনো কোনো ডেট�
 function renderLocations(analytics) {
   const locations = [
     ...(analytics.countries || []).map(item => ({
-      label: "Country: " + (item.name || item.label || "Unknown"),
+      label: "Country: " + (item.name || item.label || t("unknown")),
       count: Number(item.count || 0)
     })),
     ...(analytics.regions || []).map(item => ({
-      label: "Region: " + (item.name || item.label || "Unknown"),
+      label: "Region: " + (item.name || item.label || t("unknown")),
       count: Number(item.count || 0)
     })),
     ...(analytics.cities || []).map(item => ({
-      label: "City: " + (item.name || item.label || "Unknown"),
+      label: "City: " + (item.name || item.label || t("unknown")),
       count: Number(item.count || 0)
     }))
   ].filter(item => item.count > 0);
 
-  renderBars("locationChart", locations, "Location তথ্য এখনো পাওয়া যায়নি।");
+  renderBars("locationChart", locations, t("locationEmpty"));
 }
 
 async function loadReport() {
-  showStatus("এই Short Link-এর Analytics সংগ্রহ করা হচ্ছে...");
+  showStatus(t("loadingReport"));
 
   const report = await apiRequest(
     `/api/user/links/${encodeURIComponent(code)}/analytics`
@@ -606,25 +758,31 @@ async function loadReport() {
 
   renderLocations(human);
 
-  showStatus("এই Short Link-এর Analytics সফলভাবে আপডেট হয়েছে।");
+  showStatus(t("reportSuccess"));
 }
+
+$("languageButton").addEventListener("click", () => {
+  currentLanguage = currentLanguage === "bn" ? "en" : "bn";
+  applyLanguage();
+  showStatus(t("reportSuccess"));
+});
 
 $("refreshButton").addEventListener("click", async () => {
   const button = $("refreshButton");
   button.disabled = true;
-  button.textContent = "Loading...";
 
   try {
     await loadReport();
   } catch (error) {
     console.error(error);
-    showStatus(error.message || "রিপোর্ট লোড করা যায়নি।", true);
+    showStatus(error.message || t("loadError"), true);
   } finally {
     button.disabled = false;
-    button.textContent = "↻ Refresh";
+    button.textContent = t("refresh");
   }
 });
 
+applyLanguage();
 initialize();
 </script>
 
