@@ -1,27 +1,27 @@
 
-let supabaseClient;
+// ======================================
+// MAJ WORLD - DASHBOARD JAVASCRIPT
+// Dashboard Only
+// ======================================
+
+let supabaseClient = null;
 let currentSession = null;
-let currentLanguage = localStorage.getItem("majworld_language") || "bn";
+let currentLanguage =
+  localStorage.getItem("majworld_language") || "bn";
+
 let dashboardLinks = [];
 
-const linksList = document.getElementById("linksList");
-const createForm = document.getElementById("createForm");
-const createButton = document.getElementById("createButton");
-const createNotice = document.getElementById("createNotice");
-
-const textCreateForm = document.getElementById("textCreateForm");
-const textCreateButton = document.getElementById("textCreateButton");
-const textCreateNotice = document.getElementById("textCreateNotice");
+// ======================================
+// TRANSLATIONS
+// ======================================
 
 const translations = {
   bn: {
-    pageTitle: "MAJ World - প্রিমিয়াম ড্যাশবোর্ড",
-    dashboard: "আমার ড্যাশবোর্ড",
+    pageTitle: "MAJ World - ড্যাশবোর্ড",
+    dashboard: "ড্যাশবোর্ড",
     premium: "প্রিমিয়াম ওয়ার্কস্পেস",
     workspace: "ওয়ার্কস্পেস",
     account: "অ্যাকাউন্ট",
-    overview: "ওভারভিউ",
-    linkManager: "লিংক ম্যানেজার",
     shortener: "লিংক শর্টনার",
     imageLink: "ইমেজ টু লিংক",
     analytics: "অ্যানালিটিক্স",
@@ -29,89 +29,29 @@ const translations = {
     profile: "প্রোফাইল সেটিংস",
     logout: "লগআউট",
     welcome: "আপনার ডিজিটাল ওয়ার্কস্পেস",
-    welcomeText: "আপনার সব Short Link এক জায়গা থেকে তৈরি ও পরিচালনা করুন।",
+    welcomeText: "আপনার MAJ World অ্যাকাউন্টের সার্বিক কার্যক্রম এক নজরে দেখুন।",
     totalLinks: "মোট লিংক",
     totalClicks: "মোট ক্লিক",
     imageLinks: "ইমেজ লিংক",
-    shortLinks: "সাধারণ শর্ট লিংক",
+    shortLinks: "শর্ট লিংক",
     totalLinksHelp: "আপনার তৈরি মোট লিংক",
     totalClicksHelp: "সর্বমোট লিংক ক্লিক",
     imageLinksHelp: "ছবি দিয়ে তৈরি লিংক",
     shortLinksHelp: "সাধারণ URL Short Link",
-    createHeading: "নতুন লিংক তৈরি করুন",
-    createDescription: "আপনার প্রয়োজন অনুযায়ী লিংক তৈরি করুন।",
-    fastSimple: "দ্রুত ও সহজ",
-    socialPreview: "সোশ্যাল প্রিভিউ",
-    shortTitle: "Link Shortener",
-    shortDescription: "শুধু Destination URL দিয়ে ছোট লিংক তৈরি করুন।",
-    imageTitle: "Image to Link",
-    imageDescription: "ছবি, Title ও Description দিয়ে Smart Link তৈরি করুন।",
-    linkTitle: "লিংকের নাম",
-    description: "বিবরণ",
-    destination: "গন্তব্য URL",
-    selectImage: "ছবি নির্বাচন করুন",
-    imageTitleLabel: "ছবির শিরোনাম",
-    imageDescriptionLabel: "ছবির বিবরণ",
-    imageDestination: "গন্তব্য লিংক",
-    createShort: "Short Link তৈরি করুন",
-    createImage: "Image Link তৈরি করুন",
-    creating: "তৈরি হচ্ছে...",
-    linkManagerTitle: "Link Manager",
-    linkManagerDescription: "আপনার তৈরি সব লিংক এখানে পরিচালনা করুন।",
-    refresh: "রিফ্রেশ",
-    analyticsDescription: "লিংকের ক্লিক ও পারফরম্যান্স বিশ্লেষণ করুন।",
-    qrDescription: "আপনার Short Link-এর QR Code তৈরি করুন।",
-    profileDescription: "আপনার Account ও Profile পরিচালনা করুন।",
-    advancedAnalytics: "অ্যাডভান্সড অ্যানালিটিক্স",
-    comingSoon: "শীঘ্রই আসছে",
     footer: "© 2026 MAJ World. সর্বস্বত্ব সংরক্ষিত।",
-    loading: "লিংক লোড হচ্ছে...",
-    noLinks: "এখনো কোনো লিংক তৈরি করেননি।",
-    originalUrl: "মূল URL",
-shortLink: "MAJ World শর্ট লিংক",
-allClicks: "মোট ক্লিক",
-uniqueVisitors: "ইউনিক ভিজিটর",
-actions: "অ্যাকশন",
-    viewAnalytics: "অ্যানালিটিক্স দেখুন",
-enable: "চালু করুন",
-disable: "বন্ধ করুন",
-    copy: "কপি",
-    copied: "কপি হয়েছে!",
-    edit: "এডিট",
-    delete: "ডিলিট",
-    clicks: "ক্লিক",
-    imageType: "ইমেজ লিংক",
-    textType: "সাধারণ লিংক",
-    editPrompt: "নতুন Destination URL লিখুন:",
-    confirmDelete: "আপনি কি এই লিংকটি ডিলিট করতে চান?",
-    copyFailed: "লিংক কপি করা যায়নি।",
-    loginAgain: "আবার Login করুন।",
+    language: "English",
+    loading: "লোড হচ্ছে...",
+    loginAgain: "আবার লগইন করুন।",
     configError: "Supabase configuration পাওয়া যায়নি।",
-    imageRequired: "একটি ছবি নির্বাচন করুন।",
-    invalidImage: "শুধু JPG, PNG অথবা WebP ছবি নির্বাচন করুন।",
-    imageTooLarge: "ছবির সাইজ সর্বোচ্চ ৫ MB হতে পারবে।",
-    imageSuccess: "আপনার Image Link তৈরি হয়েছে!",
-    shortSuccess: "আপনার Short Link তৈরি হয়েছে!",
-    updateSuccess: "Destination URL আপডেট হয়েছে!",
-    deleteSuccess: "লিংক ডিলিট হয়েছে!",
-    requestFailed: "Request ব্যর্থ হয়েছে।",
-    untitled: "নামহীন লিংক",
-    imagePlaceholder: "ছবির শিরোনাম লিখুন",
-    descriptionPlaceholder: "ছবির বিবরণ লিখুন",
-    linkPlaceholder: "লিংকের নাম লিখুন",
-    textDescriptionPlaceholder: "লিংকের বিবরণ লিখুন",
-    urlPlaceholder: "https://example.com",
-    language: "English"
+    loadError: "ড্যাশবোর্ডের তথ্য লোড করা যায়নি।"
   },
 
   en: {
-    pageTitle: "MAJ World - Premium Dashboard",
-    dashboard: "My Dashboard",
+    pageTitle: "MAJ World - Dashboard",
+    dashboard: "Dashboard",
     premium: "PREMIUM WORKSPACE",
     workspace: "WORKSPACE",
     account: "ACCOUNT",
-    overview: "Overview",
-    linkManager: "Link Manager",
     shortener: "Link Shortener",
     imageLink: "Image to Link",
     analytics: "Analytics",
@@ -119,7 +59,7 @@ disable: "বন্ধ করুন",
     profile: "Profile Settings",
     logout: "Logout",
     welcome: "Your Digital Workspace",
-    welcomeText: "Create and manage all your short links from one place.",
+    welcomeText: "View your MAJ World account activity at a glance.",
     totalLinks: "Total Links",
     totalClicks: "Total Clicks",
     imageLinks: "Image Links",
@@ -128,87 +68,26 @@ disable: "বন্ধ করুন",
     totalClicksHelp: "Total clicks on your links",
     imageLinksHelp: "Links created with images",
     shortLinksHelp: "Regular URL short links",
-    createHeading: "Create New Link",
-    createDescription: "Create links according to your needs.",
-    fastSimple: "FAST & SIMPLE",
-    socialPreview: "SOCIAL PREVIEW",
-    shortTitle: "Link Shortener",
-    shortDescription: "Create a short link using only a destination URL.",
-    imageTitle: "Image to Link",
-    imageDescription: "Create a smart link with an image, title and description.",
-    linkTitle: "Link Title",
-    description: "Description",
-    destination: "Destination URL",
-    selectImage: "Choose Image",
-    imageTitleLabel: "Image Title",
-    imageDescriptionLabel: "Image Description",
-    imageDestination: "Destination Link",
-    createShort: "Create Short Link",
-    createImage: "Create Image Link",
-    creating: "Creating...",
-    linkManagerTitle: "Link Manager",
-    linkManagerDescription: "Manage all your created links here.",
-    refresh: "Refresh",
-    analyticsDescription: "Analyze link clicks and performance.",
-    qrDescription: "Generate QR codes for your short links.",
-    profileDescription: "Manage your account and profile.",
-    advancedAnalytics: "ADVANCED ANALYTICS",
-    comingSoon: "COMING SOON",
     footer: "© 2026 MAJ World. All Rights Reserved.",
-    loading: "Loading links...",
-    noLinks: "You have not created any links yet.",
-    originalUrl: "Original URL",
-shortLink: "MAJ World Short Link",
-allClicks: "All Clicks",
-uniqueVisitors: "Unique Visitors",
-actions: "Actions",
-    viewAnalytics: "View Analytics",
-enable: "Enable",
-disable: "Disable",
-    copy: "Copy",
-    copied: "Copied!",
-    edit: "Edit",
-    delete: "Delete",
-    clicks: "Clicks",
-    imageType: "Image Link",
-    textType: "Regular Link",
-    editPrompt: "Enter the new destination URL:",
-    confirmDelete: "Are you sure you want to delete this link?",
-    copyFailed: "Could not copy the link.",
+    language: "বাংলা",
+    loading: "Loading...",
     loginAgain: "Please login again.",
     configError: "Supabase configuration not found.",
-    imageRequired: "Please select an image.",
-    invalidImage: "Only JPG, PNG or WebP images are allowed.",
-    imageTooLarge: "Image size must not exceed 5 MB.",
-    imageSuccess: "Your Image Link has been created!",
-    shortSuccess: "Your Short Link has been created!",
-    updateSuccess: "Destination URL updated!",
-    deleteSuccess: "Link deleted!",
-    requestFailed: "Request failed.",
-    untitled: "Untitled Link",
-    imagePlaceholder: "Enter image title",
-    descriptionPlaceholder: "Enter image description",
-    linkPlaceholder: "Enter link title",
-    textDescriptionPlaceholder: "Enter link description",
-    urlPlaceholder: "https://example.com",
-    language: "বাংলা"
+    loadError: "Could not load dashboard information."
   }
 };
 
+// ======================================
+// TRANSLATION HELPER
+// ======================================
+
 function t(key) {
-  return translations[currentLanguage][key] || key;
+  return translations[currentLanguage]?.[key] || key;
 }
 
-function showMessage(message, isError = false, target = createNotice) {
-  if (!target) return;
-
-  target.textContent = message;
-  target.style.color = isError ? "#dc2626" : "#15803d";
-}
-
-function escapeText(value) {
-  return String(value ?? "");
-}
+// ======================================
+// APPLY LANGUAGE
+// ======================================
 
 function applyLanguage() {
   const lang = translations[currentLanguage];
@@ -221,40 +100,73 @@ function applyLanguage() {
     if (element) element.textContent = value;
   };
 
-  setText(".sidebar-label", lang.workspace);
-  setText(".sidebar-bottom .sidebar-label", lang.account);
+  // Sidebar headings
+  const sidebarLabels = document.querySelectorAll(".sidebar-label");
 
-  const navItems = document.querySelectorAll(".side-nav .nav-item span");
-  const navKeys = [
-    "overview",
-    "linkManager",
-    "shortener",
-    "imageLink",
-    "analytics",
-    "qrCode"
+  if (sidebarLabels[0]) {
+    sidebarLabels[0].textContent = lang.workspace;
+  }
+
+  if (sidebarLabels[1]) {
+    sidebarLabels[1].textContent = lang.account;
+  }
+
+  // Sidebar menu
+  const navItems = document.querySelectorAll(".side-nav .nav-item");
+
+  const navLabels = [
+    lang.dashboard,
+    lang.shortener,
+    lang.imageLink,
+    lang.analytics,
+    lang.qrCode
   ];
 
-  navItems.forEach((element, index) => {
-    if (navKeys[index]) element.textContent = lang[navKeys[index]];
+  navItems.forEach((item, index) => {
+    const spans = item.querySelectorAll("span");
+
+    if (spans[1] && navLabels[index]) {
+      spans[1].textContent = navLabels[index];
+    }
   });
 
-  const profileNav = document.querySelector(
-    '.sidebar-bottom a.nav-item span'
+  // Profile and Logout
+  const profileText = document.querySelector(
+    ".sidebar-bottom a.nav-item span:last-child"
   );
-  if (profileNav) profileNav.textContent = lang.profile;
 
-  const logoutText = document.querySelector(".logout-nav span");
-  if (logoutText) logoutText.textContent = lang.logout;
+  if (profileText) {
+    profileText.textContent = lang.profile;
+  }
 
+  const logoutText = document.querySelector(
+    "#logoutButton span:last-child"
+  );
+
+  if (logoutText) {
+    logoutText.textContent = lang.logout;
+  }
+
+  // Header
   setText(".dashboard-topbar .tag", lang.premium);
   setText(".dashboard-topbar h2", lang.dashboard);
   setText("#languageButton", lang.language);
 
+  // Welcome section
   setText(".welcome-section h1", lang.welcome);
-  setText(".welcome-section > div > p:not(.welcome-small):not(.user-email)", lang.welcomeText);
 
+  const welcomeText = document.querySelector(
+    ".welcome-section > div > p:not(.welcome-small):not(.user-email)"
+  );
+
+  if (welcomeText) {
+    welcomeText.textContent = lang.welcomeText;
+  }
+
+  // Statistics
   const statCards = document.querySelectorAll(".stat-card");
-  const statKeys = [
+
+  const statTranslations = [
     ["totalLinks", "totalLinksHelp"],
     ["totalClicks", "totalClicksHelp"],
     ["imageLinks", "imageLinksHelp"],
@@ -262,82 +174,34 @@ function applyLanguage() {
   ];
 
   statCards.forEach((card, index) => {
-    if (!statKeys[index]) return;
-    const texts = card.querySelectorAll("p, small");
-    if (texts[0]) texts[0].textContent = lang[statKeys[index][0]];
-    if (texts[1]) texts[1].textContent = lang[statKeys[index][1]];
+    const keys = statTranslations[index];
+    if (!keys) return;
+
+    const title = card.querySelector("p");
+    const help = card.querySelector("small");
+
+    if (title) title.textContent = lang[keys[0]];
+    if (help) help.textContent = lang[keys[1]];
   });
 
-  setText(".section-heading h2", lang.createHeading);
-  setText(".section-heading p", lang.createDescription);
-
-  const shortCard = document.getElementById("shortener");
-  if (shortCard) {
-    setText("#shortener .feature-tag", lang.fastSimple);
-    setText("#shortener h2", lang.shortTitle);
-    setText("#shortener > p", lang.shortDescription);
-    setText('#shortener label[for="textTitle"]', lang.linkTitle);
-    setText('#shortener label[for="textDescription"]', lang.description);
-    setText('#shortener label[for="textDestination"]', lang.destination);
-    setText("#textCreateButton", lang.createShort);
-
-    document.getElementById("textTitle").placeholder = lang.linkPlaceholder;
-    document.getElementById("textDescription").placeholder = lang.textDescriptionPlaceholder;
-    document.getElementById("textDestination").placeholder = lang.urlPlaceholder;
-  }
-
-  const imageCard = document.getElementById("imageLink");
-  if (imageCard) {
-    setText("#imageLink .feature-tag", lang.socialPreview);
-    setText("#imageLink h2", lang.imageTitle);
-    setText("#imageLink > p", lang.imageDescription);
-    setText('#imageLink label[for="image"]', lang.selectImage);
-    setText('#imageLink label[for="title"]', lang.imageTitleLabel);
-    setText('#imageLink label[for="description"]', lang.imageDescriptionLabel);
-    setText('#imageLink label[for="destination"]', lang.imageDestination);
-    setText("#createButton", lang.createImage);
-
-    document.getElementById("title").placeholder = lang.imagePlaceholder;
-    document.getElementById("description").placeholder = lang.descriptionPlaceholder;
-    document.getElementById("destination").placeholder = lang.urlPlaceholder;
-  }
-
-  setText("#linkManager h2", lang.linkManagerTitle);
-  setText("#linkManager .listhead p", lang.linkManagerDescription);
-  setText("#refreshButton", "↻ " + lang.refresh);
-
-  const toolCards = document.querySelectorAll(".tool-card");
-
-  const toolData = [
-    ["analytics", "analyticsDescription", "advancedAnalytics"],
-    ["qrCode", "qrDescription", "comingSoon"],
-    ["profile", "profileDescription", "comingSoon"]
-  ];
-
-  toolCards.forEach((card, index) => {
-    if (!toolData[index]) return;
-    const [titleKey, descriptionKey, badgeKey] = toolData[index];
-
-    const heading = card.querySelector("h3");
-    const description = card.querySelector("p");
-    const badge = card.querySelector(".coming-soon");
-
-    if (heading) heading.textContent = lang[titleKey];
-    if (description) description.textContent = lang[descriptionKey];
-    if (badge) badge.textContent = lang[badgeKey];
-  });
-
+  // Footer
   setText(".dashboard-footer", lang.footer);
 
+  // Save selected language
   localStorage.setItem("majworld_language", currentLanguage);
-
-  if (dashboardLinks.length) {
-    renderLinks();
-  }
 }
 
+// ======================================
+// SUPABASE API REQUEST
+// ======================================
+
 async function apiRequest(url, options = {}) {
-  const { data, error } = await supabaseClient.auth.getSession();
+  if (!supabaseClient) {
+    throw new Error(t("loginAgain"));
+  }
+
+  const { data, error } =
+    await supabaseClient.auth.getSession();
 
   if (error || !data.session) {
     window.location.href = "/login";
@@ -351,13 +215,6 @@ async function apiRequest(url, options = {}) {
     Authorization: `Bearer ${currentSession.access_token}`
   };
 
- if (
-  options.body &&
-  !(options.body instanceof FormData)
-) {
-  headers["Content-Type"] = "application/json";
-}
-
   const response = await fetch(url, {
     ...options,
     headers
@@ -367,27 +224,25 @@ async function apiRequest(url, options = {}) {
 
   if (!response.ok) {
     throw new Error(
-      result.error || result.message || t("requestFailed")
-    
+      result.error ||
+      result.message ||
+      t("loadError")
     );
   }
 
   return result;
 }
-function escapeHtml(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[char]);
-}
+
+// ======================================
+// UPDATE DASHBOARD STATISTICS
+// ======================================
+
 function updateStatistics(links) {
   const totalLinks = links.length;
 
   const totalClicks = links.reduce(
-    (sum, item) => sum + Number(item.clicks || 0),
+    (sum, item) =>
+      sum + Number(item.clicks || 0),
     0
   );
 
@@ -397,143 +252,30 @@ function updateStatistics(links) {
 
   const shortLinks = totalLinks - imageLinks;
 
-  document.getElementById("totalLinks").textContent = totalLinks;
-  document.getElementById("totalClicks").textContent = totalClicks;
-  document.getElementById("imageLinks").textContent = imageLinks;
-  document.getElementById("shortLinks").textContent = shortLinks;
+  const elements = {
+    totalLinks,
+    totalClicks,
+    imageLinks,
+    shortLinks
+  };
+
+  Object.entries(elements).forEach(([id, value]) => {
+    const element = document.getElementById(id);
+
+    if (element) {
+      element.textContent =
+        Number(value).toLocaleString(
+          currentLanguage === "bn" ? "bn-BD" : "en-US"
+        );
+    }
+  });
 }
 
-function renderLinks() {
-  const imageLinks = dashboardLinks.filter(
-    item => Boolean(item.imagePath || item.image)
-  );
+// ======================================
+// LOAD DASHBOARD LINKS
+// ======================================
 
-  const textLinks = dashboardLinks.filter(
-    item => !item.imagePath && !item.image
-  );
-
-  // সব ধরনের লিংকের Short URL তৈরি
-dashboardLinks.forEach(item => {
-  item.shortUrl =
-    `${window.location.origin}/${encodeURIComponent(item.code)}`;
-});
-
-  if (dashboardLinks.length === 0) {
-    linksList.textContent = t("noLinks");
-    return;
-  }
-
-  let html = "";
-
-  // URL SHORTENER TABLE
-  if (textLinks.length > 0) {
-    html += `
-      <div class="link-table-wrap">
-        <table class="link-table">
-          <thead>
-            <tr>
-              <th>${t("originalUrl")}</th>
-<th>${t("shortLink")}</th>
-<th>${t("allClicks")}</th>
-<th>${t("uniqueVisitors")}</th>
-<th>${t("actions")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${textLinks.map(item => `
-              <tr>
-                <td class="original-url">
-                  <a href="${escapeHtml(item.destination)}"
-                     target="_blank"
-                     rel="noopener noreferrer">
-                    ${escapeHtml(item.destination)}
-                  </a>
-                </td>
-
-                <td class="short-url">
-                  <a href="${escapeHtml(item.shortUrl)}"
-                     target="_blank">
-                    ${escapeHtml(item.shortUrl)}
-                  </a>
-                </td>
-
-                <td>${Number(item.clicks || 0)}</td>
-                <td>${Number(item.uniqueVisitors || 0)}</td>
-
-                <td class="link-actions">
-                  <button type="button"
-                    onclick="copyLink('${item.code}')"
-                    title="${t("copy")}">📋</button>
-
-                  <button type="button"
-                    onclick="editLink('${item.code}')"
-                    title="${t("edit")}">✏️</button>
-<button type="button"
-  onclick="openLinkAnalytics('${item.code}')"
-  title="${t("viewAnalytics")}">📊</button>
-                  <button type="button"
-                    onclick="toggleLink('${item.code}')"
-                    title="${item.isDisabled ? t("enable") : t("disable")}">
-                    ${item.isDisabled ? "▶️" : "⏸️"}
-                  </button>
-
-                  <button type="button"
-                    onclick="deleteLink('${item.code}')"
-                    title="${t("delete")}">🗑️</button>
-                </td>
-              </tr>
-            `).join("")}
-          </tbody>
-        </table>
-      </div>
-    `;
-  }
-
-  // IMAGE TO LINK - SEPARATE OLD STYLE
-  if (imageLinks.length > 0) {
-    html += `
-      <div class="image-link-list">
-        ${imageLinks.map(item => `
-          <div class="linkrow">
-            ${item.image ? `
-              <img src="${escapeHtml(item.image)}"
-                   alt=""
-                   class="link-thumb">
-            ` : ""}
-
-            <div class="linkrow-content">
-              <strong>${escapeHtml(item.title || t("untitled"))}</strong>
-              <p>${escapeHtml(item.description || "")}</p>
-              <small>${t("clicks")}: ${Number(item.clicks || 0)}</small>
-              <p>
-                <a href="${escapeHtml(item.shortUrl)}" target="_blank">
-                  ${escapeHtml(item.shortUrl)}
-                </a>
-              </p>
-            </div>
-
-            <div class="link-actions">
-              <button type="button"
-                onclick="copyLink('${item.code}')">
-                ${t("copy")}
-              </button>
-
-              <button type="button"
-                onclick="deleteLink('${item.code}')">
-                ${t("delete")}
-              </button>
-            </div>
-          </div>
-        `).join("")}
-      </div>
-    `;
-  }
-
-  linksList.innerHTML = html;
-}
-async function loadLinks() {
-  linksList.textContent = t("loading");
-
+async function loadDashboardData() {
   try {
     const result = await apiRequest("/api/user/links");
 
@@ -542,16 +284,38 @@ async function loadLinks() {
       : result.links || [];
 
     updateStatistics(dashboardLinks);
-    renderLinks();
 
   } catch (error) {
-    linksList.textContent = error.message;
+    console.error("Dashboard loading error:", error);
+
+    const totalLinks = document.getElementById("totalLinks");
+    const totalClicks = document.getElementById("totalClicks");
+    const imageLinks = document.getElementById("imageLinks");
+    const shortLinks = document.getElementById("shortLinks");
+
+    [totalLinks, totalClicks, imageLinks, shortLinks]
+      .forEach(element => {
+        if (element) element.textContent = "—";
+      });
+
+    const userEmail = document.getElementById("userEmail");
+
+    if (userEmail) {
+      userEmail.textContent = t("loadError");
+    }
   }
 }
 
+// ======================================
+// INITIALIZE DASHBOARD
+// ======================================
+
 async function initializeDashboard() {
   try {
+    applyLanguage();
+
     const response = await fetch("/api/config");
+
     const config = await response.json();
 
     if (
@@ -567,7 +331,8 @@ async function initializeDashboard() {
       config.supabaseAnonKey
     );
 
-    const { data, error } = await supabaseClient.auth.getSession();
+    const { data, error } =
+      await supabaseClient.auth.getSession();
 
     if (error || !data.session) {
       window.location.href = "/login";
@@ -582,260 +347,77 @@ async function initializeDashboard() {
       return;
     }
 
-    document.getElementById("userEmail").textContent =
-      currentSession.user.email || "";
+    const userEmail = document.getElementById("userEmail");
+
+    if (userEmail) {
+      userEmail.textContent =
+        currentSession.user.email || "";
+    }
+
+    await loadDashboardData();
+
+  } catch (error) {
+    console.error("Dashboard initialization error:", error);
+
+    const userEmail = document.getElementById("userEmail");
+
+    if (userEmail) {
+      userEmail.textContent = error.message;
+    }
+  }
+}
+
+// ======================================
+// LANGUAGE SWITCH
+// ======================================
+
+const languageButton =
+  document.getElementById("languageButton");
+
+if (languageButton) {
+  languageButton.addEventListener("click", () => {
+    currentLanguage =
+      currentLanguage === "bn" ? "en" : "bn";
 
     applyLanguage();
-    await loadLinks();
 
-  } catch (error) {
-    showMessage(error.message, true);
-  }
-}
-
-/* LANGUAGE SWITCH */
-
-document.getElementById("languageButton").addEventListener("click", () => {
-  currentLanguage = currentLanguage === "bn" ? "en" : "bn";
-  applyLanguage();
-});
-
-/* LOGOUT */
-
-document.getElementById("logoutButton").addEventListener("click", async () => {
-  if (!supabaseClient) return;
-
-  const { error } = await supabaseClient.auth.signOut();
-
-  if (error) {
-    alert(error.message);
-    return;
-  }
-
-  window.location.href = "/login";
-});
-
-/* REFRESH */
-
-document.getElementById("refreshButton").addEventListener(
-  "click",
-  loadLinks
-);
-
-/* IMAGE PREVIEW */
-
-document.getElementById("image").addEventListener("change", event => {
-  const file = event.target.files[0];
-  const previewBox = document.getElementById("previewBox");
-  const previewImage = document.getElementById("previewImage");
-
-  if (!file) {
-    previewImage.removeAttribute("src");
-    previewBox.style.display = "none";
-    return;
-  }
-
-  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-    alert(t("invalidImage"));
-    event.target.value = "";
-    previewBox.style.display = "none";
-    return;
-  }
-
-  if (file.size > 5 * 1024 * 1024) {
-    alert(t("imageTooLarge"));
-    event.target.value = "";
-    previewBox.style.display = "none";
-    return;
-  }
-
-  previewImage.src = URL.createObjectURL(file);
-  previewBox.style.display = "block";
-});
-
-/* CREATE IMAGE LINK */
-
-createForm.addEventListener("submit", async event => {
-  event.preventDefault();
-
-  const image = document.getElementById("image").files[0];
-  const title = document.getElementById("title").value.trim();
-  const description = document.getElementById("description").value.trim();
-  const destination = document.getElementById("destination").value.trim();
-
-  if (!image) {
-    showMessage(t("imageRequired"), true);
-    return;
-  }
-
-  createButton.disabled = true;
-  createButton.textContent = t("creating");
-
-  try {
-    const formData = new FormData();
-
-    formData.append("image", image);
-    formData.append("title", title);
-    formData.append("description", description);
-    formData.append("destination", destination);
-
-    const result = await apiRequest("/api/user/links", {
-      method: "POST",
-      body: formData
-    });
-
-    showMessage(t("imageSuccess"));
-    createForm.reset();
-
-    document.getElementById("previewImage").removeAttribute("src");
-    document.getElementById("previewBox").style.display = "none";
-
-    await loadLinks();
-
-    const createdLink = result.link || result.url;
-
-    if (createdLink) {
-      showMessage(`${t("imageSuccess")} ${createdLink}`);
-    }
-
-  } catch (error) {
-    showMessage(error.message, true);
-  } finally {
-    createButton.disabled = false;
-    createButton.textContent = t("createImage");
-  }
-});
-
-/* CREATE TEXT SHORT LINK */
-
-textCreateForm.addEventListener("submit", async event => {
-  event.preventDefault();
-
-  const title = document.getElementById("textTitle").value.trim();
-  const description = document.getElementById("textDescription").value.trim();
-  const destination = document.getElementById("textDestination").value.trim();
-
-  textCreateButton.disabled = true;
-  textCreateButton.textContent = t("creating");
-
-  try {
-    const result = await apiRequest("/api/user/links/short", {
-      method: "POST",
-      body: JSON.stringify({
-        title,
-        description,
-        destination
-      })
-    });
-
-    textCreateForm.reset();
-
-    showMessage(t("shortSuccess"), false, textCreateNotice);
-    await loadLinks();
-
-    if (result.link || result.url) {
-      showMessage(
-        `${t("shortSuccess")} ${result.link || result.url}`,
-        false,
-        textCreateNotice
-      );
-    }
-
-  } catch (error) {
-    showMessage(error.message, true, textCreateNotice);
-  } finally {
-    textCreateButton.disabled = false;
-    textCreateButton.textContent = t("createShort");
-  }
-});
-
-// ======================================
-// OPEN INDIVIDUAL LINK ANALYTICS
-// ======================================
-
-function openLinkAnalytics(code) {
-  if (!code) return;
-
-  window.location.href =
-    `/link-analytics.html?code=${encodeURIComponent(code)}`;
-}
-
-
-  
-async function copyLink(code) {
-  const item = dashboardLinks.find(link => link.code === code);
-  if (!item) return;
-
-  const url = `${window.location.origin}/${encodeURIComponent(code)}`;
-
-  try {
-    await navigator.clipboard.writeText(url);
-    alert(t("copied"));
-  } catch {
-    alert(t("copyFailed"));
-  }
-}
-
-async function editLink(code) {
-  const item = dashboardLinks.find(link => link.code === code);
-  if (!item) return;
-
-  const destination = prompt(t("editPrompt"), item.destination);
-  if (destination === null) return;
-
-  try {
-    const result = await apiRequest(`/api/user/links/${encodeURIComponent(code)}`, {
-      method: "PATCH",
-      body: JSON.stringify({ destination })
-    });
-
-    item.destination = result.item.destination;
-    renderLinks();
-    alert(t("updateSuccess"));
-  } catch (error) {
-    alert(error.message);
-  }
-}
-
-async function toggleLink(code) {
-  const item = dashboardLinks.find(link => link.code === code);
-  if (!item) return;
-
-  try {
-    await apiRequest(`/api/user/links/${encodeURIComponent(code)}/status`, {
-      method: "PATCH",
-      body: JSON.stringify({
-        isDisabled: !item.isDisabled
-      })
-    });
-
-    item.isDisabled = !item.isDisabled;
-    renderLinks();
-  } catch (error) {
-    alert(error.message);
-  }
-}
-
-async function deleteLink(code) {
-  if (!confirm(t("confirmDelete"))) return;
-
-  try {
-    await apiRequest(`/api/user/links/${encodeURIComponent(code)}`, {
-      method: "DELETE"
-    });
-
-    dashboardLinks = dashboardLinks.filter(
-      item => item.code !== code
-    );
-
+    // Update number format without another API request
     updateStatistics(dashboardLinks);
-    renderLinks();
-    alert(t("deleteSuccess"));
-  } catch (error) {
-    alert(error.message);
-  }
+  });
 }
-/* START */
 
-applyLanguage();
+// ======================================
+// LOGOUT
+// ======================================
+
+const logoutButton =
+  document.getElementById("logoutButton");
+
+if (logoutButton) {
+  logoutButton.addEventListener("click", async () => {
+    if (!supabaseClient) return;
+
+    logoutButton.disabled = true;
+
+    try {
+      const { error } =
+        await supabaseClient.auth.signOut();
+
+      if (error) {
+        throw error;
+      }
+
+      window.location.href = "/login";
+
+    } catch (error) {
+      alert(error.message);
+      logoutButton.disabled = false;
+    }
+  });
+}
+
+// ======================================
+// START
+// ======================================
+
 initializeDashboard();
