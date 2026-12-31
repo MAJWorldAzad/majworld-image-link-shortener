@@ -856,7 +856,36 @@ app.post(
     }
   }
 );
+// ======================================
+// USER: CREATE IMAGE LINK
+// ======================================
 
+app.post(
+  "/api/user/links",
+  requireUser,
+  upload.single("image"),
+  async (req, res) => {
+    try {
+      const item = await createImageLink(
+        req,
+        req.user.id
+      );
+
+      res.json({
+        ok: true,
+        link: absoluteUrl(req, `/${item.code}`),
+        item
+      });
+
+    } catch (err) {
+      console.error("User create image link error:", err);
+
+      res.status(err.status || 500).json({
+        error: err.message || "Image Link তৈরি করা যায়নি।"
+      });
+    }
+  }
+);
  // ======================================
 // USER: GET OWN LINKS
 // ======================================
