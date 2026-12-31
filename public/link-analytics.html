@@ -1,0 +1,632 @@
+
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MAJ World - Link Analytics</title>
+  <link rel="stylesheet" href="/style.css">
+
+  <style>
+    .individual-page {
+      min-height: 100vh;
+      padding: 28px;
+      background: #f3f6fb;
+      color: #172033;
+    }
+
+    .individual-container {
+      max-width: 1400px;
+      margin: auto;
+    }
+
+    .individual-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 25px;
+    }
+
+    .individual-header h1 {
+      margin: 9px 0;
+      font-size: 28px;
+    }
+
+    .individual-header p {
+      color: #64748b;
+      margin: 5px 0;
+      overflow-wrap: anywhere;
+    }
+
+    .individual-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .individual-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 11px 16px;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      background: white;
+      color: #334155;
+      text-decoration: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .individual-button.primary {
+      background: #635bff;
+      color: white;
+      border-color: #635bff;
+    }
+
+    .individual-status {
+      padding: 15px;
+      background: white;
+      border: 1px solid #e8edf5;
+      border-radius: 12px;
+      color: #64748b;
+      margin-bottom: 20px;
+    }
+
+    .individual-status.error {
+      background: #fff1f2;
+      color: #be123c;
+    }
+
+    .individual-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 17px;
+      margin-bottom: 20px;
+    }
+
+    .individual-card {
+      background: white;
+      border: 1px solid #e8edf5;
+      border-radius: 15px;
+      padding: 21px;
+      box-shadow: 0 5px 20px rgba(15,23,42,.035);
+      min-width: 0;
+    }
+
+    .individual-card small {
+      color: #64748b;
+      font-size: 13px;
+    }
+
+    .individual-card h2 {
+      font-size: 29px;
+      margin: 12px 0 4px;
+      overflow-wrap: anywhere;
+    }
+
+    .individual-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .individual-panel {
+      background: white;
+      border: 1px solid #e8edf5;
+      border-radius: 15px;
+      padding: 22px;
+      min-width: 0;
+      box-shadow: 0 5px 20px rgba(15,23,42,.035);
+    }
+
+    .individual-panel h3 {
+      margin: 0 0 7px;
+      font-size: 18px;
+    }
+
+    .individual-panel > p {
+      color: #94a3b8;
+      font-size: 13px;
+      margin: 0 0 20px;
+    }
+
+    .individual-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .individual-bar-info {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 7px;
+      font-size: 13px;
+    }
+
+    .individual-bar-info span {
+      overflow-wrap: anywhere;
+    }
+
+    .individual-track {
+      height: 9px;
+      background: #eef1f7;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    .individual-fill {
+      height: 100%;
+      min-width: 2px;
+      background: linear-gradient(90deg,#635bff,#938cff);
+      border-radius: 20px;
+    }
+
+    .individual-table-wrap {
+      overflow-x: auto;
+    }
+
+    .individual-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 450px;
+    }
+
+    .individual-table th,
+    .individual-table td {
+      padding: 13px;
+      border-bottom: 1px solid #edf0f5;
+      text-align: left;
+      font-size: 13px;
+    }
+
+    .individual-table th {
+      background: #f8fafc;
+      color: #64748b;
+    }
+
+    .individual-empty {
+      text-align: center;
+      color: #94a3b8;
+      padding: 20px 10px;
+    }
+
+    .destination-box {
+      padding: 14px;
+      background: #f8fafc;
+      border-radius: 10px;
+      overflow-wrap: anywhere;
+      font-size: 13px;
+      color: #475569;
+      margin-top: 10px;
+    }
+
+    .individual-footer {
+      text-align: center;
+      padding: 28px 0 10px;
+      color: #94a3b8;
+      font-size: 12px;
+    }
+
+    @media(max-width:900px) {
+      .individual-stats {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+      }
+
+      .individual-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media(max-width:560px) {
+      .individual-page {
+        padding: 16px;
+      }
+
+      .individual-header h1 {
+        font-size: 23px;
+      }
+
+      .individual-stats {
+        gap: 10px;
+      }
+
+      .individual-card {
+        padding: 15px;
+      }
+
+      .individual-card h2 {
+        font-size: 24px;
+      }
+
+      .individual-panel {
+        padding: 16px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<main class="individual-page">
+  <div class="individual-container">
+
+    <header class="individual-header">
+      <div>
+        <div class="tag">MAJ WORLD · LINK PERFORMANCE</div>
+        <h1 id="linkTitle">Link Analytics</h1>
+        <p id="linkCode">Short Code: Loading...</p>
+      </div>
+
+      <div class="individual-actions">
+        <a href="/analytics.html" class="individual-button">← Main Analytics</a>
+        <a href="/dashboard" class="individual-button">Dashboard</a>
+        <button id="refreshButton" class="individual-button primary">
+          ↻ Refresh
+        </button>
+      </div>
+    </header>
+
+    <div id="status" class="individual-status">
+      রিপোর্ট লোড হচ্ছে...
+    </div>
+
+    <section class="individual-panel" style="margin-bottom:20px">
+      <h3>Destination URL</h3>
+      <div id="destination" class="destination-box">Loading...</div>
+    </section>
+
+    <section class="individual-stats">
+      <article class="individual-card">
+        <small>Total Human Clicks</small>
+        <h2 id="humanClicks">—</h2>
+      </article>
+
+      <article class="individual-card">
+        <small>Unique Visitors</small>
+        <h2 id="uniqueVisitors">—</h2>
+      </article>
+
+      <article class="individual-card">
+        <small>Bot / Preview Clicks</small>
+        <h2 id="botClicks">—</h2>
+      </article>
+
+      <article class="individual-card">
+        <small>New Visitors</small>
+        <h2 id="newVisitors">—</h2>
+      </article>
+
+      <article class="individual-card">
+        <small>Returning Visitors</small>
+        <h2 id="returningVisitors">—</h2>
+      </article>
+
+      <article class="individual-card">
+        <small>Total Recorded Events</small>
+        <h2 id="totalClicks">—</h2>
+      </article>
+    </section>
+
+    <section class="individual-grid">
+
+      <article class="individual-panel">
+        <h3>Daily Click Performance</h3>
+        <p>প্রতিদিনের Human Click</p>
+        <div id="dailyChart" class="individual-bars"></div>
+      </article>
+
+      <article class="individual-panel">
+        <h3>Device Analytics</h3>
+        <p>Visitor কোন Device ব্যবহার করেছে</p>
+        <div id="deviceChart" class="individual-bars"></div>
+      </article>
+
+    </section>
+
+    <section class="individual-grid">
+
+      <article class="individual-panel">
+        <h3>Browser Analytics</h3>
+        <p>Browser অনুযায়ী Visitor</p>
+        <div id="browserChart" class="individual-bars"></div>
+      </article>
+
+      <article class="individual-panel">
+        <h3>Operating System</h3>
+        <p>Operating System অনুযায়ী Visitor</p>
+        <div id="osChart" class="individual-bars"></div>
+      </article>
+
+    </section>
+
+    <section class="individual-grid">
+
+      <article class="individual-panel">
+        <h3>Traffic Sources</h3>
+        <p>কোন Website বা Source থেকে এসেছে</p>
+        <div id="referrerChart" class="individual-bars"></div>
+      </article>
+
+      <article class="individual-panel">
+        <h3>Language Analytics</h3>
+        <p>Browser Language</p>
+        <div id="languageChart" class="individual-bars"></div>
+      </article>
+
+    </section>
+
+    <section class="individual-grid">
+
+      <article class="individual-panel">
+        <h3>Bot Analytics</h3>
+        <p>চিহ্নিত Preview Bot-এর হিসাব</p>
+        <div id="botChart" class="individual-bars"></div>
+      </article>
+
+      <article class="individual-panel">
+        <h3>Location Analytics</h3>
+        <p>Country, Region ও City</p>
+        <div id="locationChart" class="individual-bars">
+          <div class="individual-empty">
+            Location রিপোর্ট চালু করতে GeoIP ব্যবস্থা প্রয়োজন।
+          </div>
+        </div>
+      </article>
+
+    </section>
+
+    <section class="individual-panel">
+      <h3>Link Information</h3>
+      <div class="individual-table-wrap">
+        <table class="individual-table">
+          <tbody>
+            <tr>
+              <th>Link Title</th>
+              <td id="infoTitle">—</td>
+            </tr>
+            <tr>
+              <th>Short Code</th>
+              <td id="infoCode">—</td>
+            </tr>
+            <tr>
+              <th>Created At</th>
+              <td id="createdAt">—</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="individual-footer">
+      © 2026 MAJ World. All Rights Reserved.
+    </footer>
+
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+let supabaseClient;
+let currentSession;
+
+const $ = id => document.getElementById(id);
+
+const params = new URLSearchParams(window.location.search);
+const code = params.get("code");
+
+function safeText(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+}
+
+function showStatus(message, error = false) {
+  $("status").textContent = message;
+  $("status").classList.toggle("error", error);
+}
+
+function setNumber(id, value) {
+  $(id).textContent = Number(value || 0).toLocaleString();
+}
+
+async function initialize() {
+  try {
+    if (!code) {
+      throw new Error("Short Link Code পাওয়া যায়নি।");
+    }
+
+    const configResponse = await fetch("/api/config");
+
+    if (!configResponse.ok) {
+      throw new Error("Supabase configuration পাওয়া যায়নি।");
+    }
+
+    const config = await configResponse.json();
+
+    if (!config.supabaseUrl || !config.supabaseAnonKey) {
+      throw new Error("Supabase configuration অসম্পূর্ণ।");
+    }
+
+    supabaseClient = window.supabase.createClient(
+      config.supabaseUrl,
+      config.supabaseAnonKey
+    );
+
+    const { data, error } = await supabaseClient.auth.getSession();
+
+    if (error) throw error;
+
+    currentSession = data.session;
+
+    if (!currentSession) {
+      window.location.href = "/login";
+      return;
+    }
+
+    await loadReport();
+
+  } catch (error) {
+    console.error(error);
+    showStatus(error.message || "Analytics লোড করা যায়নি।", true);
+  }
+}
+
+async function apiRequest(url) {
+  const { data, error } = await supabaseClient.auth.getSession();
+
+  if (error) throw error;
+
+  currentSession = data.session;
+
+  if (!currentSession) {
+    window.location.href = "/login";
+    throw new Error("Login session পাওয়া যায়নি।");
+  }
+
+  const response = await fetch(url, {
+    headers: {
+      "Authorization": `Bearer ${currentSession.access_token}`
+    }
+  });
+
+  const result = await response.json();
+
+  if (!response.ok) {
+    throw new Error(result.error || "Analytics API Error");
+  }
+
+  return result;
+}
+
+function renderBars(id, data, emptyText = "এখনো কোনো ডেটা নেই।") {
+  const container = $(id);
+
+  if (!Array.isArray(data) || !data.length) {
+    container.innerHTML =
+      `<div class="individual-empty">${safeText(emptyText)}</div>`;
+    return;
+  }
+
+  const rows = data.map(item => ({
+    label: String(item.name ?? item.label ?? item.date ?? "Unknown"),
+    count: Number(item.count ?? item.clicks ?? 0)
+  })).filter(item => item.count > 0);
+
+  if (!rows.length) {
+    container.innerHTML =
+      `<div class="individual-empty">${safeText(emptyText)}</div>`;
+    return;
+  }
+
+  const max = Math.max(...rows.map(item => item.count), 1);
+
+  container.innerHTML = rows.slice(0, 12).map(item => {
+    const width = Math.max(2, item.count / max * 100);
+
+    return `
+      <div>
+        <div class="individual-bar-info">
+          <span>${safeText(item.label)}</span>
+          <strong>${item.count.toLocaleString()}</strong>
+        </div>
+        <div class="individual-track">
+          <div class="individual-fill" style="width:${width}%"></div>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderLocations(analytics) {
+  const locations = [
+    ...(analytics.countries || []).map(item => ({
+      label: "Country: " + (item.name || item.label || "Unknown"),
+      count: Number(item.count || 0)
+    })),
+    ...(analytics.regions || []).map(item => ({
+      label: "Region: " + (item.name || item.label || "Unknown"),
+      count: Number(item.count || 0)
+    })),
+    ...(analytics.cities || []).map(item => ({
+      label: "City: " + (item.name || item.label || "Unknown"),
+      count: Number(item.count || 0)
+    }))
+  ].filter(item => item.count > 0);
+
+  renderBars("locationChart", locations, "Location তথ্য এখনো পাওয়া যায়নি।");
+}
+
+async function loadReport() {
+  showStatus("এই Short Link-এর Analytics সংগ্রহ করা হচ্ছে...");
+
+  const report = await apiRequest(
+    `/api/user/links/${encodeURIComponent(code)}/analytics`
+  );
+
+  const link = report.link || {};
+  const summary = report.summary || {};
+  const human = report.humanAnalytics || {};
+  const bot = report.botAnalytics || {};
+
+  $("linkTitle").textContent = link.title || code;
+  $("linkCode").textContent = "Short Code: " + code;
+  $("destination").textContent = link.destination || "Not available";
+
+  $("infoTitle").textContent = link.title || "—";
+  $("infoCode").textContent = code;
+
+  $("createdAt").textContent = link.createdAt
+    ? new Date(Number(link.createdAt)).toLocaleString()
+    : "—";
+
+  setNumber("humanClicks", summary.humanClicks);
+  setNumber("uniqueVisitors", summary.uniqueVisitors);
+  setNumber("botClicks", summary.botClicks);
+  setNumber("newVisitors", summary.newVisitors);
+  setNumber("returningVisitors", summary.returningVisitors);
+  setNumber("totalClicks", summary.totalClicks);
+
+  renderBars("dailyChart", human.daily);
+  renderBars("deviceChart", human.devices);
+  renderBars("browserChart", human.browsers);
+  renderBars("osChart", human.operatingSystems);
+  renderBars("referrerChart", human.referrers);
+  renderBars("languageChart", human.languages);
+  renderBars("botChart", bot.types);
+
+  renderLocations(human);
+
+  showStatus("এই Short Link-এর Analytics সফলভাবে আপডেট হয়েছে।");
+}
+
+$("refreshButton").addEventListener("click", async () => {
+  const button = $("refreshButton");
+  button.disabled = true;
+  button.textContent = "Loading...";
+
+  try {
+    await loadReport();
+  } catch (error) {
+    console.error(error);
+    showStatus(error.message || "রিপোর্ট লোড করা যায়নি।", true);
+  } finally {
+    button.disabled = false;
+    button.textContent = "↻ Refresh";
+  }
+});
+
+initialize();
+</script>
+
+</body>
+</html>
