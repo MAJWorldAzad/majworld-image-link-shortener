@@ -468,7 +468,9 @@ dashboardLinks.forEach(item => {
                   <button type="button"
                     onclick="editLink('${item.code}')"
                     title="${t("edit")}">✏️</button>
-
+<button type="button"
+  onclick="openLinkAnalytics('${item.code}')"
+  title="${t("viewAnalytics")}">📊</button>
                   <button type="button"
                     onclick="toggleLink('${item.code}')"
                     title="${item.isDisabled ? t("enable") : t("disable")}">
@@ -746,6 +748,32 @@ textCreateForm.addEventListener("submit", async event => {
     textCreateButton.textContent = t("createShort");
   }
 });
+// ======================================
+// OPEN INDIVIDUAL LINK ANALYTICS
+// ======================================
+
+async function openLinkAnalytics(code) {
+  try {
+    const report = await apiRequest(
+      `/api/user/links/${encodeURIComponent(code)}/analytics`
+    );
+
+    console.log("Individual Link Analytics:", report);
+
+    alert(
+      `Analytics Report\n\n` +
+      `Total Clicks: ${report.summary.totalClicks}\n` +
+      `Human Clicks: ${report.summary.humanClicks}\n` +
+      `Bot Clicks: ${report.summary.botClicks}\n` +
+      `Unique Visitors: ${report.summary.uniqueVisitors}\n` +
+      `New Visitors: ${report.summary.newVisitors}\n` +
+      `Returning Visitors: ${report.summary.returningVisitors}`
+    );
+
+  } catch (error) {
+    alert(error.message);
+  }
+}
 async function copyLink(code) {
   const item = dashboardLinks.find(link => link.code === code);
   if (!item) return;
