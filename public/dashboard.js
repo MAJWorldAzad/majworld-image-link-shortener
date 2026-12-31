@@ -349,13 +349,12 @@ async function apiRequest(url, options = {}) {
     Authorization: `Bearer ${currentSession.access_token}`
   };
 
-  if (
-    options.body &&
-    typeof options.body === "object" &&
-    !(options.body instanceof FormData)
-  ) {
-    headers["Content-Type"] = "application/json";
-  }
+ if (
+  options.body &&
+  !(options.body instanceof FormData)
+) {
+  headers["Content-Type"] = "application/json";
+}
 
   const response = await fetch(url, {
     ...options,
