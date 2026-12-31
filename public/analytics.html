@@ -66,6 +66,11 @@
       color: white;
     }
 
+    .analytics-button:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
+
     .analytics-stats {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -267,12 +272,17 @@
     <header class="analytics-header">
       <div>
         <div class="tag">MAJ WORLD · PREMIUM ANALYTICS</div>
-        <h1>Main Analytics</h1>
-        <p>আপনার সব URL Shortener-এর সম্মিলিত পারফরম্যান্স।</p>
+        <h1 data-i18n="mainTitle">Main Analytics</h1>
+        <p data-i18n="mainDescription">আপনার সব URL Shortener-এর সম্মিলিত পারফরম্যান্স।</p>
       </div>
 
       <div class="analytics-actions">
-        <a href="/dashboard" class="analytics-button">← Dashboard</a>
+        <button class="analytics-button" id="languageButton">English</button>
+
+        <a href="/dashboard" class="analytics-button" data-i18n="dashboard">
+          ← Dashboard
+        </a>
+
         <button class="analytics-button primary" id="refreshAnalytics">
           ↻ Refresh
         </button>
@@ -286,27 +296,27 @@
     <section class="analytics-stats">
 
       <article class="analytics-card">
-        <div class="card-label">Total Short Links</div>
+        <div class="card-label" data-i18n="totalShortLinks">Total Short Links</div>
         <h2 id="totalShortLinks">—</h2>
-        <small>সাধারণ URL Shortener লিংক</small>
+        <small data-i18n="shortLinksHelp">সাধারণ URL Shortener লিংক</small>
       </article>
 
       <article class="analytics-card">
-        <div class="card-label">Total Human Clicks</div>
+        <div class="card-label" data-i18n="humanClicks">Total Human Clicks</div>
         <h2 id="totalHumanClicks">—</h2>
-        <small>রেকর্ড করা Human Clicks</small>
+        <small data-i18n="humanHelp">রেকর্ড করা Human Clicks</small>
       </article>
 
       <article class="analytics-card">
-        <div class="card-label">Unique Link Visitors</div>
+        <div class="card-label" data-i18n="uniqueVisitors">Unique Link Visitors</div>
         <h2 id="totalUniqueVisitors">—</h2>
-        <small>প্রতি লিংকের Unique Visitors-এর যোগফল</small>
+        <small data-i18n="uniqueHelp">প্রতি লিংকের Unique Visitors-এর যোগফল</small>
       </article>
 
       <article class="analytics-card">
-        <div class="card-label">Bot / Preview Clicks</div>
+        <div class="card-label" data-i18n="botClicks">Bot / Preview Clicks</div>
         <h2 id="totalBotClicks">—</h2>
-        <small>চিহ্নিত Preview Bot Events</small>
+        <small data-i18n="botHelp">চিহ্নিত Preview Bot Events</small>
       </article>
 
     </section>
@@ -314,122 +324,109 @@
     <section class="analytics-stats">
 
       <article class="analytics-card">
-        <div class="card-label">New Visitors</div>
+        <div class="card-label" data-i18n="newVisitors">New Visitors</div>
         <h2 id="totalNewVisitors">—</h2>
-        <small>লিংকভিত্তিক নতুন Visitor</small>
+        <small data-i18n="newHelp">লিংকভিত্তিক নতুন Visitor</small>
       </article>
 
       <article class="analytics-card">
-        <div class="card-label">Returning Visitors</div>
+        <div class="card-label" data-i18n="returningVisitors">Returning Visitors</div>
         <h2 id="totalReturningVisitors">—</h2>
-        <small>লিংকভিত্তিক Returning Visitor</small>
+        <small data-i18n="returnHelp">লিংকভিত্তিক Returning Visitor</small>
       </article>
 
       <article class="analytics-card">
-        <div class="card-label">Active Short Links</div>
+        <div class="card-label" data-i18n="activeLinks">Active Short Links</div>
         <h2 id="activeShortLinks">—</h2>
-        <small>বর্তমানে চালু Short Link</small>
+        <small data-i18n="activeHelp">বর্তমানে চালু Short Link</small>
       </article>
 
       <article class="analytics-card">
-        <div class="card-label">Disabled Short Links</div>
+        <div class="card-label" data-i18n="disabledLinks">Disabled Short Links</div>
         <h2 id="disabledShortLinks">—</h2>
-        <small>বন্ধ করা Short Link</small>
+        <small data-i18n="disabledHelp">বন্ধ করা Short Link</small>
       </article>
 
     </section>
 
     <section class="analytics-grid">
-
       <article class="analytics-panel">
-        <h3>Daily Click Performance</h3>
-        <p>দিন অনুযায়ী Human Click-এর হিসাব</p>
-        <div id="dailyChart" class="bar-list">
-          <div class="analytics-empty">ডেটা লোড হচ্ছে...</div>
-        </div>
+        <h3 data-i18n="dailyTitle">Daily Click Performance</h3>
+        <p data-i18n="dailyDescription">দিন অনুযায়ী Human Click-এর হিসাব</p>
+        <div id="dailyChart" class="bar-list"></div>
       </article>
 
       <article class="analytics-panel">
-        <h3>Device Analytics</h3>
-        <p>কোন Device থেকে ভিজিট এসেছে</p>
-        <div id="deviceChart" class="bar-list">
-          <div class="analytics-empty">ডেটা লোড হচ্ছে...</div>
-        </div>
+        <h3 data-i18n="deviceTitle">Device Analytics</h3>
+        <p data-i18n="deviceDescription">কোন Device থেকে ভিজিট এসেছে</p>
+        <div id="deviceChart" class="bar-list"></div>
       </article>
-
     </section>
 
     <section class="analytics-grid">
-
       <article class="analytics-panel">
-        <h3>Browser Analytics</h3>
-        <p>Visitor-এর Browser অনুযায়ী হিসাব</p>
+        <h3 data-i18n="browserTitle">Browser Analytics</h3>
+        <p data-i18n="browserDescription">Visitor-এর Browser অনুযায়ী হিসাব</p>
         <div id="browserChart" class="bar-list"></div>
       </article>
 
       <article class="analytics-panel">
-        <h3>Operating System</h3>
-        <p>Visitor-এর Operating System</p>
+        <h3 data-i18n="osTitle">Operating System</h3>
+        <p data-i18n="osDescription">Visitor-এর Operating System</p>
         <div id="osChart" class="bar-list"></div>
       </article>
-
     </section>
 
     <section class="analytics-grid">
-
       <article class="analytics-panel">
-        <h3>Traffic Sources</h3>
-        <p>কোথা থেকে লিংকে ভিজিট এসেছে</p>
+        <h3 data-i18n="trafficTitle">Traffic Sources</h3>
+        <p data-i18n="trafficDescription">কোথা থেকে লিংকে ভিজিট এসেছে</p>
         <div id="referrerChart" class="bar-list"></div>
       </article>
 
       <article class="analytics-panel">
-        <h3>Language Analytics</h3>
-        <p>Visitor-এর Browser Language</p>
+        <h3 data-i18n="languageTitle">Language Analytics</h3>
+        <p data-i18n="languageDescription">Visitor-এর Browser Language</p>
         <div id="languageChart" class="bar-list"></div>
       </article>
-
     </section>
 
     <section class="analytics-grid">
-
       <article class="analytics-panel">
-        <h3>Bot Analytics</h3>
-        <p>চিহ্নিত Preview Bot-এর কার্যক্রম</p>
+        <h3 data-i18n="botTitle">Bot Analytics</h3>
+        <p data-i18n="botDescription">চিহ্নিত Preview Bot-এর কার্যক্রম</p>
         <div id="botChart" class="bar-list"></div>
       </article>
 
       <article class="analytics-panel">
-        <h3>Country Analytics</h3>
-        <p>Country তথ্য পাওয়া গেলে এখানে দেখাবে</p>
+        <h3 data-i18n="countryTitle">Country Analytics</h3>
+        <p data-i18n="countryDescription">Country তথ্য পাওয়া গেলে এখানে দেখাবে</p>
         <div id="countryChart" class="bar-list">
-          <div class="analytics-empty">
+          <div class="analytics-empty" data-i18n="geoipRequired">
             Country রিপোর্ট চালু করতে GeoIP ব্যবস্থা প্রয়োজন।
           </div>
         </div>
       </article>
-
     </section>
 
     <section class="analytics-panel">
-      <h3>Short Link Performance</h3>
-      <p>প্রতিটি URL Shortener লিংকের আলাদা রিপোর্ট দেখুন।</p>
+      <h3 data-i18n="performanceTitle">Short Link Performance</h3>
+      <p data-i18n="performanceDescription">প্রতিটি URL Shortener লিংকের আলাদা রিপোর্ট দেখুন।</p>
 
       <div class="analytics-table-wrap">
         <table class="analytics-table">
           <thead>
             <tr>
-              <th>Link Title</th>
-              <th>Short Code</th>
-              <th>Clicks</th>
-              <th>Unique Visitors</th>
-              <th>Analytics</th>
+              <th data-i18n="linkTitle">Link Title</th>
+              <th data-i18n="shortCode">Short Code</th>
+              <th data-i18n="clicks">Clicks</th>
+              <th data-i18n="uniqueVisitors">Unique Visitors</th>
+              <th data-i18n="analytics">Analytics</th>
             </tr>
           </thead>
-
           <tbody id="linkPerformanceBody">
             <tr>
-              <td colspan="5" class="analytics-empty">
+              <td colspan="5" class="analytics-empty" data-i18n="loading">
                 রিপোর্ট লোড হচ্ছে...
               </td>
             </tr>
@@ -451,7 +448,153 @@
 let supabaseClient;
 let currentSession;
 
+let currentLanguage =
+  localStorage.getItem("majworld_language") || "bn";
+
 const $ = id => document.getElementById(id);
+
+const translations = {
+  bn: {
+    mainTitle: "মূল অ্যানালিটিক্স",
+    mainDescription: "আপনার সব URL Shortener-এর সম্মিলিত পারফরম্যান্স।",
+    dashboard: "← ড্যাশবোর্ড",
+    refresh: "↻ রিফ্রেশ",
+    loadingStatus: "সমস্ত Short Link-এর রিপোর্ট সংগ্রহ করা হচ্ছে...",
+    ready: "Analytics আপডেট হয়েছে। {count}টি Short Link-এর রিপোর্ট পাওয়া গেছে।",
+    totalShortLinks: "মোট শর্ট লিংক",
+    shortLinksHelp: "সাধারণ URL Shortener লিংক",
+    humanClicks: "মোট Human Clicks",
+    humanHelp: "রেকর্ড করা Human Clicks",
+    uniqueVisitors: "ইউনিক ভিজিটর",
+    uniqueHelp: "প্রতি লিংকের Unique Visitors-এর যোগফল",
+    botClicks: "Bot / Preview Clicks",
+    botHelp: "চিহ্নিত Preview Bot Events",
+    newVisitors: "নতুন ভিজিটর",
+    newHelp: "লিংকভিত্তিক নতুন Visitor",
+    returningVisitors: "ফিরে আসা ভিজিটর",
+    returnHelp: "লিংকভিত্তিক Returning Visitor",
+    activeLinks: "চালু শর্ট লিংক",
+    activeHelp: "বর্তমানে চালু Short Link",
+    disabledLinks: "বন্ধ শর্ট লিংক",
+    disabledHelp: "বন্ধ করা Short Link",
+    dailyTitle: "দৈনিক ক্লিক পারফরম্যান্স",
+    dailyDescription: "দিন অনুযায়ী Human Click-এর হিসাব",
+    deviceTitle: "ডিভাইস অ্যানালিটিক্স",
+    deviceDescription: "কোন Device থেকে ভিজিট এসেছে",
+    browserTitle: "ব্রাউজার অ্যানালিটিক্স",
+    browserDescription: "Visitor-এর Browser অনুযায়ী হিসাব",
+    osTitle: "অপারেটিং সিস্টেম",
+    osDescription: "Visitor-এর Operating System",
+    trafficTitle: "ট্রাফিক সোর্স",
+    trafficDescription: "কোথা থেকে লিংকে ভিজিট এসেছে",
+    languageTitle: "ভাষা অ্যানালিটিক্স",
+    languageDescription: "Visitor-এর Browser Language",
+    botTitle: "বট অ্যানালিটিক্স",
+    botDescription: "চিহ্নিত Preview Bot-এর কার্যক্রম",
+    countryTitle: "দেশভিত্তিক অ্যানালিটিক্স",
+    countryDescription: "Country তথ্য পাওয়া গেলে এখানে দেখাবে",
+    geoipRequired: "Country রিপোর্ট চালু করতে GeoIP ব্যবস্থা প্রয়োজন।",
+    performanceTitle: "শর্ট লিংক পারফরম্যান্স",
+    performanceDescription: "প্রতিটি URL Shortener লিংকের আলাদা রিপোর্ট দেখুন।",
+    linkTitle: "লিংকের নাম",
+    shortCode: "শর্ট কোড",
+    clicks: "ক্লিক",
+    analytics: "রিপোর্ট",
+    loading: "রিপোর্ট লোড হচ্ছে...",
+    noLinks: "এখনো কোনো URL Shortener লিংক তৈরি করা হয়নি।",
+    noReports: "কোনো লিংকের Analytics পাওয়া যায়নি।",
+    noData: "এখনো কোনো ডেটা নেই।",
+    unknown: "অজানা",
+    statusReady: "Analytics প্রস্তুত। এখনো কোনো Short Link নেই।",
+    configError: "Supabase configuration পাওয়া যায়নি।",
+    sessionError: "Login session পাওয়া যায়নি।",
+    loadError: "Analytics লোড করা যায়নি।",
+    geoipEmpty: "Country রিপোর্টের জন্য GeoIP প্রয়োজন।",
+    languageButton: "English"
+  },
+
+  en: {
+    mainTitle: "Main Analytics",
+    mainDescription: "Combined performance of all your URL Shortener links.",
+    dashboard: "← Dashboard",
+    refresh: "↻ Refresh",
+    loadingStatus: "Collecting reports from all Short Links...",
+    ready: "Analytics updated. Reports received for {count} Short Links.",
+    totalShortLinks: "Total Short Links",
+    shortLinksHelp: "Regular URL Shortener links",
+    humanClicks: "Total Human Clicks",
+    humanHelp: "Recorded Human Clicks",
+    uniqueVisitors: "Unique Visitors",
+    uniqueHelp: "Sum of per-link Unique Visitors",
+    botClicks: "Bot / Preview Clicks",
+    botHelp: "Detected Preview Bot Events",
+    newVisitors: "New Visitors",
+    newHelp: "New visitors per link",
+    returningVisitors: "Returning Visitors",
+    returnHelp: "Returning visitors per link",
+    activeLinks: "Active Short Links",
+    activeHelp: "Currently active Short Links",
+    disabledLinks: "Disabled Short Links",
+    disabledHelp: "Disabled Short Links",
+    dailyTitle: "Daily Click Performance",
+    dailyDescription: "Human Clicks by day",
+    deviceTitle: "Device Analytics",
+    deviceDescription: "Devices used by visitors",
+    browserTitle: "Browser Analytics",
+    browserDescription: "Visitor counts by browser",
+    osTitle: "Operating System",
+    osDescription: "Visitor operating systems",
+    trafficTitle: "Traffic Sources",
+    trafficDescription: "Where visitors came from",
+    languageTitle: "Language Analytics",
+    languageDescription: "Visitor browser languages",
+    botTitle: "Bot Analytics",
+    botDescription: "Detected Preview Bot activity",
+    countryTitle: "Country Analytics",
+    countryDescription: "Country information when available",
+    geoipRequired: "GeoIP is required to enable country reports.",
+    performanceTitle: "Short Link Performance",
+    performanceDescription: "View individual reports for each URL Shortener link.",
+    linkTitle: "Link Title",
+    shortCode: "Short Code",
+    clicks: "Clicks",
+    analytics: "Analytics",
+    loading: "Loading reports...",
+    noLinks: "You have not created any URL Shortener links yet.",
+    noReports: "No link analytics reports were found.",
+    noData: "No data available yet.",
+    unknown: "Unknown",
+    statusReady: "Analytics ready. No Short Links found yet.",
+    configError: "Supabase configuration not found.",
+    sessionError: "Login session not found.",
+    loadError: "Could not load Analytics.",
+    geoipEmpty: "GeoIP is required for country reports.",
+    languageButton: "বাংলা"
+  }
+};
+
+function t(key) {
+  return translations[currentLanguage][key] || key;
+}
+
+function applyLanguage() {
+  document.documentElement.lang = currentLanguage;
+  document.title = currentLanguage === "bn"
+    ? "MAJ World - মূল অ্যানালিটিক্স"
+    : "MAJ World - Main Analytics";
+
+  document.querySelectorAll("[data-i18n]").forEach(element => {
+    const key = element.dataset.i18n;
+    if (translations[currentLanguage][key]) {
+      element.textContent = t(key);
+    }
+  });
+
+  $("languageButton").textContent = t("languageButton");
+  $("refreshAnalytics").textContent = t("refresh");
+
+  localStorage.setItem("majworld_language", currentLanguage);
+}
 
 function setStatus(message, isError = false) {
   const element = $("analyticsStatus");
@@ -476,14 +619,15 @@ function escapeHTML(value) {
 async function initializeAnalytics() {
   try {
     const configResponse = await fetch("/api/config");
+
     if (!configResponse.ok) {
-      throw new Error("Supabase configuration পাওয়া যায়নি।");
+      throw new Error(t("configError"));
     }
 
     const config = await configResponse.json();
 
     if (!config.supabaseUrl || !config.supabaseAnonKey) {
-      throw new Error("Supabase configuration অসম্পূর্ণ।");
+      throw new Error(t("configError"));
     }
 
     supabaseClient = window.supabase.createClient(
@@ -502,10 +646,7 @@ async function initializeAnalytics() {
       return;
     }
 
-    if (
-      !currentSession.user ||
-      !currentSession.user.email_confirmed_at
-    ) {
+    if (!currentSession.user.email_confirmed_at) {
       window.location.href = "/login";
       return;
     }
@@ -514,7 +655,7 @@ async function initializeAnalytics() {
 
   } catch (error) {
     console.error("Analytics initialization error:", error);
-    setStatus(error.message || "Analytics চালু করা যায়নি।", true);
+    setStatus(error.message || t("loadError"), true);
   }
 }
 
@@ -527,20 +668,20 @@ async function apiRequest(url) {
 
   if (!currentSession) {
     window.location.href = "/login";
-    throw new Error("Login session পাওয়া যায়নি।");
+    throw new Error(t("sessionError"));
   }
 
   const response = await fetch(url, {
     method: "GET",
     headers: {
-      "Authorization": `Bearer ${currentSession.access_token}`
+      Authorization: `Bearer ${currentSession.access_token}`
     }
   });
 
-  const result = await response.json();
+  const result = await response.json().catch(() => ({}));
 
   if (!response.ok) {
-    throw new Error(result.error || result.message || "API request failed");
+    throw new Error(result.error || result.message || t("loadError"));
   }
 
   return result;
@@ -556,7 +697,7 @@ function getRows(data) {
       item.date ??
       item.key ??
       item.value ??
-      "Unknown"
+      t("unknown")
     ),
     count: numberValue(
       item.count ??
@@ -592,7 +733,7 @@ function mergeBreakdowns(reports, path) {
   })).sort((a, b) => b.count - a.count);
 }
 
-function renderBars(elementId, rows, emptyMessage = "এখনো কোনো ডেটা নেই।") {
+function renderBars(elementId, rows, emptyMessage = t("noData")) {
   const container = $(elementId);
 
   if (!rows || !rows.length) {
@@ -625,7 +766,7 @@ function setNumber(id, value) {
 }
 
 async function loadMainAnalytics() {
-  setStatus("সমস্ত Short Link-এর রিপোর্ট সংগ্রহ করা হচ্ছে...");
+  setStatus(t("loadingStatus"));
 
   const linkResult = await apiRequest("/api/user/links");
 
@@ -636,19 +777,21 @@ async function loadMainAnalytics() {
   const links = allLinks.filter(link => !link.imagePath);
 
   if (!links.length) {
-    setNumber("totalShortLinks", 0);
-    setNumber("totalHumanClicks", 0);
-    setNumber("totalUniqueVisitors", 0);
-    setNumber("totalBotClicks", 0);
-    setNumber("totalNewVisitors", 0);
-    setNumber("totalReturningVisitors", 0);
-    setNumber("activeShortLinks", 0);
-    setNumber("disabledShortLinks", 0);
+    [
+      "totalShortLinks",
+      "totalHumanClicks",
+      "totalUniqueVisitors",
+      "totalBotClicks",
+      "totalNewVisitors",
+      "totalReturningVisitors",
+      "activeShortLinks",
+      "disabledShortLinks"
+    ].forEach(id => setNumber(id, 0));
 
     $("linkPerformanceBody").innerHTML = `
       <tr>
         <td colspan="5" class="analytics-empty">
-          এখনো কোনো URL Shortener লিংক তৈরি করা হয়নি।
+          ${escapeHTML(t("noLinks"))}
         </td>
       </tr>
     `;
@@ -663,7 +806,7 @@ async function loadMainAnalytics() {
       "botChart"
     ].forEach(id => renderBars(id, []));
 
-    setStatus("Analytics প্রস্তুত। এখনো কোনো Short Link নেই।");
+    setStatus(t("statusReady"));
     return;
   }
 
@@ -762,7 +905,7 @@ async function loadMainAnalytics() {
     body.innerHTML = `
       <tr>
         <td colspan="5" class="analytics-empty">
-          কোনো লিংকের Analytics পাওয়া যায়নি।
+          ${escapeHTML(t("noReports"))}
         </td>
       </tr>
     `;
@@ -778,7 +921,7 @@ async function loadMainAnalytics() {
           <td>${numberValue(summary.uniqueVisitors).toLocaleString()}</td>
           <td>
             <a href="/link-analytics.html?code=${encodeURIComponent(item.code)}">
-              View Report →
+              ${escapeHTML(t("analytics"))} →
             </a>
           </td>
         </tr>
@@ -787,26 +930,32 @@ async function loadMainAnalytics() {
   }
 
   setStatus(
-    `Analytics আপডেট হয়েছে। ${reports.length}টি Short Link-এর রিপোর্ট পাওয়া গেছে।`
+    t("ready").replace("{count}", reports.length)
   );
 }
+
+$("languageButton").addEventListener("click", () => {
+  currentLanguage = currentLanguage === "bn" ? "en" : "bn";
+  applyLanguage();
+  setStatus(t("ready").replace("{count}", document.querySelectorAll("#linkPerformanceBody tr").length));
+});
 
 $("refreshAnalytics").addEventListener("click", async () => {
   const button = $("refreshAnalytics");
   button.disabled = true;
-  button.textContent = "Loading...";
 
   try {
     await loadMainAnalytics();
   } catch (error) {
     console.error(error);
-    setStatus(error.message || "Analytics লোড করা যায়নি।", true);
+    setStatus(error.message || t("loadError"), true);
   } finally {
     button.disabled = false;
-    button.textContent = "↻ Refresh";
+    button.textContent = t("refresh");
   }
 });
 
+applyLanguage();
 initializeAnalytics();
 </script>
 
