@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="bn">
 <head>
@@ -40,6 +39,11 @@
       display: flex;
       flex-direction: column;
       min-height: 100vh;
+      height: 100vh;
+      position: sticky;
+      top: 0;
+      overflow-y: auto;
+      z-index: 20;
     }
 
     .brand {
@@ -88,6 +92,7 @@
       text-align: left;
       cursor: pointer;
       transition: .2s;
+      font-family: inherit;
     }
 
     .nav-item:hover {
@@ -113,6 +118,7 @@
       flex: 1;
       min-width: 0;
       padding: 28px 35px;
+      min-height: 100vh;
     }
 
     .dashboard-topbar {
@@ -253,6 +259,30 @@
       padding: 35px 0 10px;
     }
 
+    /* Workspace iframe */
+    .workspace-frame {
+      display: none;
+      width: 100%;
+      height: 100vh;
+      border: 0;
+      background: var(--bg);
+    }
+
+    .main-content.frame-active {
+      padding: 0;
+      height: 100vh;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    .main-content.frame-active .dashboard-view {
+      display: none;
+    }
+
+    .main-content.frame-active .workspace-frame {
+      display: block;
+    }
+
     @media(max-width: 1050px) {
       .stats-grid { grid-template-columns: repeat(2, 1fr); }
     }
@@ -264,6 +294,8 @@
         width: 100%;
         min-width: 0;
         min-height: auto;
+        height: auto;
+        position: relative;
         padding: 15px;
       }
 
@@ -275,21 +307,25 @@
       }
 
       .sidebar-bottom { margin-top: 12px; }
-
       .sidebar-footer { display: none; }
 
       .main-content { padding: 20px 14px; }
 
+      .main-content.frame-active {
+        height: calc(100vh - 260px);
+        min-height: 500px;
+      }
+
+      .workspace-frame {
+        height: 100%;
+        min-height: 500px;
+      }
+
       .welcome-section { padding: 23px 18px; }
-
       .welcome-icon { font-size: 40px; }
-
       .stats-grid { gap: 11px; }
-
       .stat-card { padding: 15px; }
-
       .stat-card h2 { font-size: 24px; }
-
       .dashboard-topbar h2 { font-size: 21px; }
     }
 
@@ -303,7 +339,6 @@
 
 <div class="app-layout">
 
-  <!-- SIDEBAR -->
   <aside class="sidebar">
 
     <div class="brand">
@@ -313,29 +348,29 @@
 
     <div class="sidebar-label">WORKSPACE</div>
 
-    <nav class="side-nav">
+    <nav class="side-nav" id="workspaceNavigation">
 
-      <a href="/dashboard" class="nav-item active">
+      <a href="/dashboard" class="nav-item active" data-workspace-link>
         <span>▦</span>
         <span>Dashboard</span>
       </a>
 
-      <a href="/link-shortener.html" class="nav-item">
+      <a href="/link-shortener.html" class="nav-item" data-workspace-link>
         <span>🔗</span>
         <span>Link Shortener</span>
       </a>
 
-      <a href="/image-to-link.html" class="nav-item">
+      <a href="/image-to-link.html" class="nav-item" data-workspace-link>
         <span>▧</span>
         <span>Image to Link</span>
       </a>
 
-      <a href="/analytics.html" class="nav-item">
+      <a href="/analytics.html" class="nav-item" data-workspace-link>
         <span>▥</span>
         <span>Analytics</span>
       </a>
 
-      <a href="/qr-code.html" class="nav-item">
+      <a href="/qr-code.html" class="nav-item" data-workspace-link>
         <span>▦</span>
         <span>QR Code</span>
       </a>
@@ -346,7 +381,7 @@
 
       <div class="sidebar-label">ACCOUNT</div>
 
-      <a href="/profile.html" class="nav-item">
+      <a href="/profile.html" class="nav-item" data-workspace-link>
         <span>⚙</span>
         <span>Profile Settings</span>
       </a>
@@ -363,94 +398,84 @@
     </div>
   </aside>
 
-  <!-- DASHBOARD CONTENT -->
-  <main class="main-content">
+  <main class="main-content" id="mainContent">
 
-    <header class="dashboard-topbar">
+    <div class="dashboard-view">
 
-      <div>
-        <div class="tag">PREMIUM WORKSPACE</div>
-        <h2>Dashboard</h2>
-      </div>
+      <header class="dashboard-topbar">
+        <div>
+          <div class="tag">PREMIUM WORKSPACE</div>
+          <h2>Dashboard</h2>
+        </div>
 
-      <div class="top-actions">
-        <button
-          class="language-button"
-          id="languageButton"
-          type="button">
-          বাংলা / EN
-        </button>
+        <div class="top-actions">
+          <button class="language-button" id="languageButton" type="button">
+            বাংলা / EN
+          </button>
+          <div class="user-avatar">M</div>
+        </div>
+      </header>
 
-        <div class="user-avatar">M</div>
-      </div>
+      <section class="welcome-section">
+        <div>
+          <p class="welcome-small">WELCOME TO MAJ WORLD</p>
+          <h1>আপনার Digital Workspace</h1>
+          <p>
+            আপনার MAJ World অ্যাকাউন্টের সার্বিক কার্যক্রম এক নজরে দেখুন।
+          </p>
+          <p id="userEmail" class="user-email"></p>
+        </div>
+        <div class="welcome-icon">✦</div>
+      </section>
 
-    </header>
+      <section class="stats-grid">
 
-    <!-- WELCOME -->
-    <section class="welcome-section">
+        <article class="stat-card">
+          <div class="stat-icon">🔗</div>
+          <p>Total Links</p>
+          <h2 id="totalLinks">—</h2>
+          <small>আপনার তৈরি মোট লিংক</small>
+        </article>
 
-      <div>
-        <p class="welcome-small">WELCOME TO MAJ WORLD</p>
+        <article class="stat-card">
+          <div class="stat-icon">👆</div>
+          <p>Total Clicks</p>
+          <h2 id="totalClicks">—</h2>
+          <small>সর্বমোট লিংক ক্লিক</small>
+        </article>
 
-        <h1>আপনার Digital Workspace</h1>
+        <article class="stat-card">
+          <div class="stat-icon">▧</div>
+          <p>Image Links</p>
+          <h2 id="imageLinks">—</h2>
+          <small>ছবি দিয়ে তৈরি লিংক</small>
+        </article>
 
-        <p>
-          আপনার MAJ World অ্যাকাউন্টের সার্বিক কার্যক্রম এক নজরে দেখুন।
-        </p>
+        <article class="stat-card">
+          <div class="stat-icon">⚡</div>
+          <p>Short Links</p>
+          <h2 id="shortLinks">—</h2>
+          <small>সাধারণ URL Short Link</small>
+        </article>
 
-        <p id="userEmail" class="user-email"></p>
-      </div>
+      </section>
 
-      <div class="welcome-icon">✦</div>
+      <footer class="dashboard-footer">
+        © 2026 MAJ World. All Rights Reserved.
+      </footer>
 
-    </section>
+    </div>
 
-    <!-- STATISTICS -->
-    <section class="stats-grid">
-
-      <article class="stat-card">
-        <div class="stat-icon">🔗</div>
-        <p>Total Links</p>
-        <h2 id="totalLinks">—</h2>
-        <small>আপনার তৈরি মোট লিংক</small>
-      </article>
-
-      <article class="stat-card">
-        <div class="stat-icon">👆</div>
-        <p>Total Clicks</p>
-        <h2 id="totalClicks">—</h2>
-        <small>সর্বমোট লিংক ক্লিক</small>
-      </article>
-
-      <article class="stat-card">
-        <div class="stat-icon">▧</div>
-        <p>Image Links</p>
-        <h2 id="imageLinks">—</h2>
-        <small>ছবি দিয়ে তৈরি লিংক</small>
-      </article>
-
-      <article class="stat-card">
-        <div class="stat-icon">⚡</div>
-        <p>Short Links</p>
-        <h2 id="shortLinks">—</h2>
-        <small>সাধারণ URL Short Link</small>
-      </article>
-
-    </section>
-
-    <footer class="dashboard-footer">
-      © 2026 MAJ World. All Rights Reserved.
-    </footer>
+    <iframe
+      id="workspaceFrame"
+      class="workspace-frame"
+      title="MAJ World Workspace">
+    </iframe>
 
   </main>
 </div>
 
-<!--
-  Compatibility elements:
-  পুরোনো dashboard.js-এর প্রয়োজনীয় ID রাখা হয়েছে।
-  এগুলো পেজে দেখা যাবে না।
-  পরের ধাপে dashboard.js-ও আলাদা পেজ অনুযায়ী আপডেট করব।
--->
+<!-- Compatibility elements for dashboard.js -->
 <div hidden aria-hidden="true">
 
   <form id="textCreateForm">
@@ -480,6 +505,133 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/dashboard.js"></script>
+
+<script>
+(function () {
+  const mainContent = document.getElementById("mainContent");
+  const workspaceFrame = document.getElementById("workspaceFrame");
+  const navigation = document.getElementById("workspaceNavigation");
+
+  if (!mainContent || !workspaceFrame || !navigation) return;
+
+  function normalizePath(path) {
+    return !path || path === "/" ? "/dashboard" : path;
+  }
+
+  function updateActiveLink(path) {
+    const currentPath = normalizePath(path);
+
+    navigation.querySelectorAll("[data-workspace-link]").forEach(link => {
+      const linkPath = normalizePath(new URL(link.href).pathname);
+      link.classList.toggle("active", linkPath === currentPath);
+    });
+  }
+
+  function showDashboard(updateHistory) {
+    mainContent.classList.remove("frame-active");
+    updateActiveLink("/dashboard");
+
+    if (updateHistory && window.location.pathname !== "/dashboard") {
+      history.pushState({ workspace: true }, "", "/dashboard");
+    }
+  }
+
+  function showPage(path, updateHistory) {
+    const safePath = normalizePath(path);
+
+    if (safePath === "/dashboard") {
+      showDashboard(updateHistory);
+      return;
+    }
+
+    mainContent.classList.add("frame-active");
+    updateActiveLink(safePath);
+
+    if (workspaceFrame.getAttribute("src") !== safePath) {
+      workspaceFrame.src = safePath;
+    }
+
+    if (
+      updateHistory &&
+      window.location.pathname + window.location.search !== safePath
+    ) {
+      history.pushState({ workspace: true }, "", safePath);
+    }
+  }
+
+  navigation.addEventListener("click", function (event) {
+    const link = event.target.closest("[data-workspace-link]");
+    if (!link) return;
+
+    const targetUrl = new URL(link.href, window.location.origin);
+
+    if (targetUrl.origin !== window.location.origin) return;
+
+    event.preventDefault();
+    showPage(targetUrl.pathname + targetUrl.search, true);
+  });
+
+  window.addEventListener("popstate", function () {
+    showPage(window.location.pathname + window.location.search, false);
+  });
+
+  workspaceFrame.addEventListener("load", function () {
+    try {
+      const frameWindow = workspaceFrame.contentWindow;
+      const frameDocument = workspaceFrame.contentDocument;
+
+      if (!frameDocument) return;
+
+      if (!frameDocument.getElementById("maj-workspace-style")) {
+        const style = frameDocument.createElement("style");
+        style.id = "maj-workspace-style";
+
+        style.textContent = `
+          .sidebar {
+            display: none !important;
+          }
+
+          .app-layout {
+            display: block !important;
+            min-height: 100vh !important;
+          }
+
+          .main-content {
+            width: 100% !important;
+            min-height: 100vh !important;
+            margin: 0 !important;
+          }
+
+          body {
+            min-width: 0 !important;
+          }
+        `;
+
+        frameDocument.head.appendChild(style);
+      }
+
+      const frameUrl =
+        frameWindow.location.pathname + frameWindow.location.search;
+
+      if (frameUrl !== window.location.pathname + window.location.search) {
+        history.pushState({ workspace: true }, "", frameUrl);
+        updateActiveLink(frameWindow.location.pathname);
+      }
+
+    } catch (error) {
+      console.warn("Workspace frame error:", error);
+    }
+  });
+
+  const initialPath = normalizePath(window.location.pathname);
+
+  if (initialPath !== "/dashboard") {
+    showPage(initialPath + window.location.search, false);
+  } else {
+    showDashboard(false);
+  }
+})();
+</script>
 
 </body>
 </html>
