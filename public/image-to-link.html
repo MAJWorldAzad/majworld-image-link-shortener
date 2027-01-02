@@ -5,6 +5,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>MAJ World - Image to Link</title>
+  <script>
+  if (window.self !== window.top) {
+    document.documentElement.classList.add("maj-embedded");
+  }
+</script>
   <link rel="stylesheet" href="/style.css">
 
   <style>
@@ -419,6 +424,21 @@
       .panel { padding: 18px 14px; }
       .link-item-top { flex-wrap: wrap; }
     }
+    /* Hide duplicate sidebar inside Dashboard iframe */
+.maj-embedded .sidebar {
+  display: none !important;
+}
+
+.maj-embedded .app-layout {
+  display: block !important;
+  min-height: 100vh !important;
+}
+
+.maj-embedded .main-content {
+  width: 100% !important;
+  min-height: 100vh !important;
+  margin: 0 !important;
+}
   </style>
 </head>
 
